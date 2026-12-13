@@ -46,6 +46,11 @@ function createTodoStore() {
       todo.title = normalizeTitle(title);
       return copyTodo(todo);
     },
+    toggleTodo(id) {
+      const todo = requireTodo(todos, id);
+      todo.completed = !todo.completed;
+      return copyTodo(todo);
+    },
   };
 }
 
