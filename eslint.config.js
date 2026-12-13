@@ -17,4 +17,10 @@ module.exports = [
       },
     },
   },
+  {
+    files: ['web/**/*.js'],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
 ];
