@@ -1,0 +1,55 @@
+name: Security scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 0 * * 1'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Generate npm audit report
+        id: audit
+        run: node scripts/audit-report.js | tee audit-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Create or update security report issue
+        if: >-
+          steps.audit.outputs.vulnerabilities != '0' &&
+          (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Automated npm security audit findings"
+          gh label create security-report --force --description "Automated dependency vulnerability report"
+          issue_number=$(gh issue list --state open --label security-report --search "in:title $title" --json number --jq '.[0].number // empty')
+          if [ -n "$issue_number" ]; then
+            gh issue edit "$issue_number" --title "$title" --body-file audit-report.md
+            echo "Updated security issue #$issue_number"
+          else
+            gh issue create --title "$title" --label security-report --body-file audit-report.md
+          fi
+      - name: Check for Snyk token
+        id: snyk-token
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -n "$SNYK_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run Snyk
+        if: steps.snyk-token.outputs.available == 'true'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: npx --yes snyk test --severity-threshold=high
