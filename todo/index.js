@@ -55,6 +55,11 @@ function createTodoStore() {
       todo.completed = !todo.completed;
       return copyTodo(todo);
     },
+    deleteTodo(id) {
+      const todo = requireTodo(todos, id);
+      todos.splice(todos.indexOf(todo), 1);
+      return copyTodo(todo);
+    },
   };
 }
 
