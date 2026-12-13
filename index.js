@@ -28,6 +28,11 @@ class Calculator {
 
     return a / b;
   }
+
+  power(a, b) {
+    assertNumberOperands(a, b);
+    return a ** b;
+  }
 }
 
 module.exports = Calculator;

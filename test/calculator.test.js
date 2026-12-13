@@ -23,6 +23,10 @@ describe('Calculator', () => {
     expect(calculator.divide(10, 2)).toBe(5);
   });
 
+  test('raises a number to a power', () => {
+    expect(calculator.power(2, 3)).toBe(8);
+  });
+
   test('throws when dividing by zero', () => {
     expect(() => calculator.divide(10, 0)).toThrow('Division by zero');
   });

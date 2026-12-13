@@ -1,0 +1,45 @@
+{
+  "calcHistory": {
+    "type": "release",
+    "description": "최근 계산 결과를 화면에 보입니다.",
+    "defaultValue": true,
+    "owner": "계산기 담당팀",
+    "createdAt": "2026-12-13",
+    "removeAfter": "2027-03-31",
+    "rolloutPercentage": 100
+  },
+  "powerOperation": {
+    "type": "permission",
+    "description": "허용된 사용자에게 거듭제곱 연산을 제공합니다.",
+    "defaultValue": false,
+    "owner": "계산기 담당팀",
+    "createdAt": "2026-12-13",
+    "removeAfter": "2027-06-30",
+    "rolloutPercentage": 0,
+    "targeting": {
+      "userIds": ["power-tester"],
+      "tiers": ["beta"]
+    }
+  },
+  "maintenanceBanner": {
+    "type": "ops",
+    "description": "서비스 점검 안내 배너를 표시하는 킬 스위치입니다.",
+    "defaultValue": false,
+    "owner": "운영 담당팀",
+    "createdAt": "2026-12-13",
+    "removeAfter": "2027-12-31"
+  },
+  "resultStyleExperiment": {
+    "type": "experiment",
+    "description": "결과 강조 스타일과 복사 버튼을 비교합니다.",
+    "defaultValue": true,
+    "owner": "제품 담당팀",
+    "createdAt": "2026-12-13",
+    "removeAfter": "2027-03-31",
+    "rolloutPercentage": 100,
+    "variants": {
+      "control": 50,
+      "treatment": 50
+    }
+  }
+}

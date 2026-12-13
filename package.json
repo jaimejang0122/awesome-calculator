@@ -13,6 +13,8 @@
   "files": [
     "index.js",
     "server.js",
+    "flags/",
+    "config/flags.json",
     "README.md",
     "LICENSE"
   ],

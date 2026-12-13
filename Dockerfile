@@ -9,6 +9,8 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --chown=node:node index.js server.js ./
+COPY --chown=node:node config/flags.json ./config/flags.json
+COPY --chown=node:node flags/ ./flags/
 USER node
 
 EXPOSE 3000
