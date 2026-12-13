@@ -11,6 +11,11 @@ function sendJson(response, status, payload) {
   response.end(JSON.stringify(payload));
 }
 
+function sendTodoError(response, error) {
+  const status = error instanceof TypeError ? 400 : 404;
+  sendJson(response, status, { error: error.message });
+}
+
 function readJsonBody(request) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -89,7 +94,7 @@ function createServer() {
       try {
         sendJson(response, 201, todoStore.addTodo(payload && payload.title));
       } catch (error) {
-        sendJson(response, 400, { error: error.message });
+        sendTodoError(response, error);
       }
       return;
     }
@@ -98,7 +103,7 @@ function createServer() {
       try {
         sendJson(response, 200, todoStore.toggleTodo(todoToggleMatch[1]));
       } catch (error) {
-        sendJson(response, 404, { error: error.message });
+        sendTodoError(response, error);
       }
       return;
     }
@@ -107,7 +112,7 @@ function createServer() {
       try {
         sendJson(response, 200, todoStore.getTodo(todoMatch[1]));
       } catch (error) {
-        sendJson(response, 404, { error: error.message });
+        sendTodoError(response, error);
       }
       return;
     }
@@ -124,8 +129,7 @@ function createServer() {
       try {
         sendJson(response, 200, todoStore.updateTodo(todoMatch[1], payload && payload.title));
       } catch (error) {
-        const status = error instanceof TypeError ? 400 : 404;
-        sendJson(response, status, { error: error.message });
+        sendTodoError(response, error);
       }
       return;
     }
@@ -136,7 +140,7 @@ function createServer() {
         response.writeHead(204);
         response.end();
       } catch (error) {
-        sendJson(response, 404, { error: error.message });
+        sendTodoError(response, error);
       }
       return;
     }
