@@ -4,12 +4,16 @@ function copyTodo(todo) {
   return { ...todo };
 }
 
-function requireTodo(todos, id) {
-  const todo = todos.find((item) => item.id === id);
-  if (!todo) {
+function requireTodoIndex(todos, id) {
+  const index = todos.findIndex((item) => item.id === id);
+  if (index === -1) {
     throw new Error('할 일을 찾을 수 없습니다.');
   }
-  return todo;
+  return index;
+}
+
+function requireTodo(todos, id) {
+  return todos[requireTodoIndex(todos, id)];
 }
 
 function normalizeTitle(title) {
@@ -56,8 +60,7 @@ function createTodoStore() {
       return copyTodo(todo);
     },
     deleteTodo(id) {
-      const todo = requireTodo(todos, id);
-      todos.splice(todos.indexOf(todo), 1);
+      const [todo] = todos.splice(requireTodoIndex(todos, id), 1);
       return copyTodo(todo);
     },
   };
