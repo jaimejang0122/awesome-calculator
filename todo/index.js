@@ -20,6 +20,10 @@ function normalizeTitle(title) {
   return normalizedTitle;
 }
 
+function matchesCompletionFilter(todo, completed) {
+  return completed === undefined || todo.completed === completed;
+}
+
 function createTodoStore() {
   const todos = [];
 
@@ -35,7 +39,7 @@ function createTodoStore() {
     },
     listTodos(completed) {
       return todos
-        .filter((todo) => completed === undefined || todo.completed === completed)
+        .filter((todo) => matchesCompletionFilter(todo, completed))
         .map(copyTodo);
     },
     getTodo(id) {
