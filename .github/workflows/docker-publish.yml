@@ -1,0 +1,49 @@
+name: Publish Docker image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --tag awesome-calculator:test .
+      - name: Verify container health
+        run: |
+          docker run --detach --rm --name awesome-calculator-test -p 127.0.0.1:3000:3000 awesome-calculator:test
+          trap 'docker stop awesome-calculator-test >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:3000/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Container health check failed" >&2
+          exit 1
+      - name: Log in to GitHub Container Registry
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag and push image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          tags=("latest" "sha-${SHA::7}")
+          if [ "$REF_TYPE" = "tag" ]; then
+            tags+=("$REF_NAME")
+          fi
+          for tag in "${tags[@]}"; do
+            docker tag awesome-calculator:test "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
