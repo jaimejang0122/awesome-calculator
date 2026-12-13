@@ -13,7 +13,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: 이미지 빌드
         run: docker build --build-arg APP_COMMIT="$GITHUB_SHA" --tag awesome-calculator:test .
       - name: 컨테이너 상태 확인

@@ -23,7 +23,7 @@ jobs:
       RENDER_URL: ${{ vars.RENDER_URL }}
       INJECT_FAILURE: ${{ inputs.inject_failure }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Canary 실행
         id: canary
         run: node scripts/canary-rollout.js
