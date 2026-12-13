@@ -75,11 +75,24 @@ function compareRates(controlConversions, controlSessions, treatmentConversions,
   };
 }
 
-function loadData(inputDirectory) {
+function loadData(inputDirectory, options = {}) {
   const files = fs.readdirSync(inputDirectory)
     .filter((name) => name.endsWith('.jsonl'))
     .sort();
-  const records = files.flatMap((name) => readJsonLines(path.join(inputDirectory, name)));
+  let records = files.flatMap((name) => readJsonLines(path.join(inputDirectory, name)));
+  let sinceDate = null;
+  if (options.sinceDays !== undefined) {
+    if (!Number.isInteger(options.sinceDays) || options.sinceDays < 1) {
+      throw new Error('분석 일수는 1 이상의 정수여야 합니다.');
+    }
+    const cutoff = new Date();
+    cutoff.setUTCDate(cutoff.getUTCDate() - options.sinceDays + 1);
+    sinceDate = cutoff.toISOString().slice(0, 10);
+    records = records.filter((record) => {
+      const timestamp = record.request?.timestamp || record.timestamp || record.at;
+      return typeof timestamp === 'string' && timestamp.slice(0, 10) >= sinceDate;
+    });
+  }
   const sessions = new Map();
   const events = [];
 
@@ -143,11 +156,11 @@ function loadData(inputDirectory) {
     }
   }
   const exposed = [...eventSessions.values()].filter((session) => session.exposure);
-  return { exposed, sessions };
+  return { exposed, sessions, sinceDate };
 }
 
-function summarize(inputDirectory) {
-  const { exposed } = loadData(inputDirectory);
+function summarize(inputDirectory, options = {}) {
+  const { exposed, sinceDate } = loadData(inputDirectory, options);
   const result = {
     control: { sessions: 0, conversions: 0, apiErrors: 0, calculations: 0 },
     treatment: { sessions: 0, conversions: 0, apiErrors: 0, calculations: 0 },
@@ -200,6 +213,7 @@ function summarize(inputDirectory) {
 
   return {
     inputDirectory,
+    sinceDate,
     variants: result,
     comparison,
     daily: [...daily.entries()].sort(([first], [second]) => first.localeCompare(second)),
@@ -233,9 +247,14 @@ function formatReport(summary, classification) {
     ? '계산 불가'
     : comparison.pValue < 0.000001 ? '< 0.000001' : comparison.pValue.toFixed(6);
 
+  const range = summary.sinceDate
+    ? `최근 ${summary.sinceDate} 이후 자료`
+    : '입력 폴더의 전체 자료';
+
   return `${notice}# A/B 실험 분석 보고서
 
 > 데이터 구분: ${classification}
+> 분석 범위: ${range}
 
 ## 표본과 전환
 
@@ -262,25 +281,34 @@ ${rows.length ? rows.join('\n') : '| 자료 없음 | 0 | 자료 없음 | 0 | 자
 
 ## 해석 한계
 
-이 보고서는 ${classification}만 분석합니다. 스크립트로 만든 요청·합성 행동은 실제 고객 행동이나 제품 효과의 증거가 아닙니다. 최소 표본과 사전 판정 규칙을 충족하지 못하면 승자를 선언하지 않습니다.
+분석 자료의 출처와 범위는 위에 표시했습니다. 스크립트로 만든 요청·합성 행동은 실제 고객 행동이나 제품 효과의 증거가 아닙니다. 최소 표본과 사전 판정 규칙을 충족하지 못하면 승자를 선언하지 않습니다.
 `;
 }
 
-function analyze(inputDirectory, outputFile, classification) {
-  const summary = summarize(inputDirectory);
+function analyze(inputDirectory, outputFile, classification, options = {}) {
+  const summary = summarize(inputDirectory, options);
   fs.mkdirSync(path.dirname(outputFile), { recursive: true });
   fs.writeFileSync(outputFile, formatReport(summary, classification));
   return summary;
 }
 
 if (require.main === module) {
-  const inputDirectory = path.resolve(process.argv[2] || 'experiments/lean/ab-test/simulated-14d');
-  const outputFile = path.resolve(process.argv[3] || 'experiments/lean/ab-test/report.md');
-  const classification = process.argv[4]
+  const argumentsList = process.argv.slice(2);
+  const positionals = argumentsList.filter((argument) => !argument.startsWith('--'));
+  const daysArgument = argumentsList.find((argument) => argument.startsWith('--since-days='));
+  const inputDirectory = path.resolve(positionals[0] || 'experiments/lean/ab-test/simulated-14d');
+  const outputFile = path.resolve(positionals[1] || 'experiments/lean/ab-test/report.md');
+  const classification = positionals[2]
     || (inputDirectory.includes('simulated-14d')
       ? '고정 seed 기반 시뮬레이션 자료'
       : '자동화된 합성 페르소나의 실제 API 요청·응답 자료; 실제 고객 행동 자료가 아님');
-  const summary = analyze(inputDirectory, outputFile, classification);
+  const sinceDays = daysArgument ? Number(daysArgument.slice('--since-days='.length)) : undefined;
+  const summary = analyze(
+    inputDirectory,
+    outputFile,
+    classification,
+    sinceDays === undefined ? {} : { sinceDays },
+  );
   process.stdout.write(`분석 보고서를 저장했습니다: ${outputFile} (승자: ${summary.winner})\n`);
 }
 

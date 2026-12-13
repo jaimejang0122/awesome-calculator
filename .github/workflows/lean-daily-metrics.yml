@@ -22,11 +22,17 @@ jobs:
           node-version: 20
       - name: 라이브 API 측정 자료 수집
         run: node scripts/lean/run-daily-traffic.js
+      - name: 최근 운영 자료 분석
+        run: >-
+          node scripts/lean/analyze-ab.js
+          experiments/lean/ab-test/daily
+          experiments/lean/ab-test/report-live.md
+          '실제 API 응답과 자동화된 합성 페르소나 트래픽; 실제 고객 행동 자료가 아님'
       - name: 측정 자료 커밋 및 push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add experiments/lean/ab-test/daily
+          git add experiments/lean/ab-test/daily experiments/lean/ab-test/report-live.md
           if ! git diff --cached --quiet; then
             git commit -m "실험 자료: 일일 라이브 API 수집 $(date -u +%F)"
             git push origin main

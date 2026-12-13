@@ -1,0 +1,41 @@
+name: Lean metrics report
+
+on:
+  schedule:
+    - cron: '30 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  publish-report:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 최근 7일 자료 분석
+        run: >-
+          node scripts/lean/analyze-ab.js
+          experiments/lean/ab-test/daily
+          "$RUNNER_TEMP/lean-report.md"
+          '실제 API 응답과 자동화된 합성 페르소나 트래픽; 실제 고객 행동 자료가 아님'
+          --since-days=7
+      - name: 리포트 이슈 생성 또는 갱신
+        run: |
+          title="실험 리포트 $(date -u +%F)"
+          issue_number="$(gh issue list --state open --label metrics-report --json number,title | jq -r --arg title "$title" '.[] | select(.title == $title) | .number' | head -n 1)"
+          if [ -n "$issue_number" ]; then
+            gh issue edit "$issue_number" --title "$title" --body-file "$RUNNER_TEMP/lean-report.md" --add-label metrics-report
+          else
+            issue_url="$(gh issue create --title "$title" --label metrics-report --body-file "$RUNNER_TEMP/lean-report.md")"
+            issue_number="${issue_url##*/}"
+          fi
+          echo "issue_number=$issue_number" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/lean-report.md" >> "$GITHUB_STEP_SUMMARY"
+          gh issue view "$issue_number" --json title,url --jq '"\n\n리포트 이슈: [" + .title + "](" + .url + ")"' >> "$GITHUB_STEP_SUMMARY"
