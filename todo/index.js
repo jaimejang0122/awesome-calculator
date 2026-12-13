@@ -27,6 +27,13 @@ function createTodoStore() {
         .filter((todo) => completed === undefined || todo.completed === completed)
         .map(copyTodo);
     },
+    getTodo(id) {
+      const todo = todos.find((item) => item.id === id);
+      if (!todo) {
+        throw new Error('할 일을 찾을 수 없습니다.');
+      }
+      return copyTodo(todo);
+    },
   };
 }
 
