@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dependabot 메타데이터 가져오기
         id: metadata
-        uses: dependabot/fetch-metadata@v2
+        uses: dependabot/fetch-metadata@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: patch 및 개발 의존성 minor 업데이트 auto-merge 설정
