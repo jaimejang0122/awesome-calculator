@@ -1,0 +1,46 @@
+name: Canary Rollout
+
+on:
+  workflow_dispatch:
+    inputs:
+      inject_failure:
+        description: 50% 단계에서 오류를 주입해 자동 롤백을 확인합니다
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: canary-rollout-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rollout:
+    runs-on: ubuntu-latest
+    env:
+      RENDER_URL: ${{ vars.RENDER_URL }}
+      INJECT_FAILURE: ${{ inputs.inject_failure }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Canary 실행
+        id: canary
+        run: node scripts/canary-rollout.js
+      - name: 실행 로그 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-${{ github.run_id }}
+          path: ${{ steps.canary.outputs.log_path }}
+          if-no-files-found: error
+      - name: 실행 로그 저장소 반영
+        env:
+          LOG_PATH: ${{ steps.canary.outputs.log_path }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "$LOG_PATH"
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: Canary 실행 로그 저장"
+            git push origin HEAD:main
+          fi

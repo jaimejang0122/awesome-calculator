@@ -1,0 +1,17 @@
+{
+  "targetFlag": "calcHistory",
+  "stages": [
+    { "percentage": 1, "waitSeconds": 2 },
+    { "percentage": 10, "waitSeconds": 3 },
+    { "percentage": 50, "waitSeconds": 4 },
+    { "percentage": 100, "waitSeconds": 5 }
+  ],
+  "healthCheckUrl": "${RENDER_URL}/health",
+  "simulationRequestCount": 1000,
+  "seed": 20261213,
+  "baselineErrorProbability": 0.01,
+  "injectedErrorProbability": 0.25,
+  "errorRateThresholdPercent": 5,
+  "rollbackPercentage": 0,
+  "rollbackRule": "헬스체크 실패 또는 에러율 임계값 초과 시 즉시 0%로 복귀"
+}
