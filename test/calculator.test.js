@@ -26,4 +26,13 @@ describe('Calculator', () => {
   test('throws when dividing by zero', () => {
     expect(() => calculator.divide(10, 0)).toThrow('Division by zero');
   });
+
+  test.each([
+    ['add', '2', 3],
+    ['subtract', 2, null],
+    ['multiply', undefined, 3],
+    ['divide', 2, '3'],
+  ])('%s throws when either operand is not a number', (operation, a, b) => {
+    expect(() => calculator[operation](a, b)).toThrow(TypeError);
+  });
 });
