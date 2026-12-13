@@ -16,7 +16,7 @@ jobs:
     name: Browser tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Playwright 브라우저 설치
         run: npx playwright install --with-deps chromium
