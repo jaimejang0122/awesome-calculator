@@ -2,6 +2,7 @@ const http = require('node:http');
 const Calculator = require('./index');
 const { version } = require('./package.json');
 const featureFlags = require('./flags');
+const { createTodoStore } = require('./todo');
 
 const maximumEventBodyBytes = 16 * 1024;
 
@@ -46,6 +47,7 @@ function readJsonBody(request) {
 
 function createServer() {
   const calculator = new Calculator();
+  const todoStore = createTodoStore();
   const events = [];
 
   return http.createServer(async (request, response) => {
@@ -60,6 +62,84 @@ function createServer() {
     }
 
     const url = new URL(request.url, 'http://localhost');
+    const todoMatch = url.pathname.match(/^\/todos\/([^/]+)$/);
+    const todoToggleMatch = url.pathname.match(/^\/todos\/([^/]+)\/toggle$/);
+
+    if (url.pathname === '/todos' && request.method === 'GET') {
+      const completedParam = url.searchParams.get('completed');
+      if (completedParam !== null && !['true', 'false'].includes(completedParam)) {
+        sendJson(response, 400, { error: 'completed 값은 true 또는 false여야 합니다.' });
+        return;
+      }
+
+      const completed = completedParam === null ? undefined : completedParam === 'true';
+      sendJson(response, 200, todoStore.listTodos(completed));
+      return;
+    }
+
+    if (url.pathname === '/todos' && request.method === 'POST') {
+      let payload;
+      try {
+        payload = await readJsonBody(request);
+      } catch (error) {
+        sendJson(response, error.status || 400, { error: error.message });
+        return;
+      }
+
+      try {
+        sendJson(response, 201, todoStore.addTodo(payload && payload.title));
+      } catch (error) {
+        sendJson(response, 400, { error: error.message });
+      }
+      return;
+    }
+
+    if (todoToggleMatch && request.method === 'POST') {
+      try {
+        sendJson(response, 200, todoStore.toggleTodo(todoToggleMatch[1]));
+      } catch (error) {
+        sendJson(response, 404, { error: error.message });
+      }
+      return;
+    }
+
+    if (todoMatch && request.method === 'GET') {
+      try {
+        sendJson(response, 200, todoStore.getTodo(todoMatch[1]));
+      } catch (error) {
+        sendJson(response, 404, { error: error.message });
+      }
+      return;
+    }
+
+    if (todoMatch && request.method === 'PATCH') {
+      let payload;
+      try {
+        payload = await readJsonBody(request);
+      } catch (error) {
+        sendJson(response, error.status || 400, { error: error.message });
+        return;
+      }
+
+      try {
+        sendJson(response, 200, todoStore.updateTodo(todoMatch[1], payload && payload.title));
+      } catch (error) {
+        const status = error instanceof TypeError ? 400 : 404;
+        sendJson(response, status, { error: error.message });
+      }
+      return;
+    }
+
+    if (todoMatch && request.method === 'DELETE') {
+      try {
+        todoStore.deleteTodo(todoMatch[1]);
+        response.writeHead(204);
+        response.end();
+      } catch (error) {
+        sendJson(response, 404, { error: error.message });
+      }
+      return;
+    }
 
     if (request.method === 'POST' && url.pathname === '/events') {
       let payload;
