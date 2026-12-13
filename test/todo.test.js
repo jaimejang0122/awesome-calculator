@@ -45,4 +45,16 @@ describe('Todo 메모리 저장소', () => {
       expect(() => todoStore.getTodo('없는-식별자')).toThrow('할 일을 찾을 수 없습니다.');
     });
   });
+
+  describe('할 일 제목 수정', () => {
+    test('식별자로 할 일 제목을 수정한다', () => {
+      const todo = todoStore.addTodo('수정 전 제목');
+
+      expect(todoStore.updateTodo(todo.id, '수정 후 제목')).toMatchObject({
+        ...todo,
+        title: '수정 후 제목',
+      });
+      expect(todoStore.getTodo(todo.id).title).toBe('수정 후 제목');
+    });
+  });
 });
