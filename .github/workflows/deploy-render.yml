@@ -48,7 +48,7 @@ jobs:
           set -uo pipefail
 
           image="ghcr.io/jaimejang0122/awesome-calculator:sha-${DEPLOY_COMMIT:0:7}"
-          if ! previous_commit=$(gh run list --workflow deploy-render.yml --status success --limit 1 --json headSha --jq '.[0].headSha // empty'); then
+          if ! previous_commit=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-render.yml --status success --limit 1 --json headSha --jq '.[0].headSha // empty'); then
             echo "직전 성공 배포 실행을 조회할 수 없습니다." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
