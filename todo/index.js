@@ -18,6 +18,11 @@ function createTodoStore() {
       todos.push(todo);
       return { ...todo };
     },
+    listTodos(completed) {
+      return todos
+        .filter((todo) => completed === undefined || todo.completed === completed)
+        .map((todo) => ({ ...todo }));
+    },
   };
 }
 
