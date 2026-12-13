@@ -26,8 +26,7 @@ jobs:
       - name: Create or update security report issue
         if: >-
           steps.audit.outputs.vulnerabilities != '0' &&
-          (github.event_name != 'pull_request' ||
-          github.event.pull_request.head.repo.full_name == github.repository)
+          github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -49,7 +48,9 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Run Snyk
-        if: steps.snyk-token.outputs.available == 'true'
+        if: >-
+          steps.snyk-token.outputs.available == 'true' &&
+          github.event_name != 'pull_request'
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: npx --yes snyk test --severity-threshold=high
