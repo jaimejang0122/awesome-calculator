@@ -36,4 +36,13 @@ describe('Todo 메모리 저장소', () => {
       expect(todoStore.listTodos(true)).toEqual([]);
     });
   });
+
+  describe('할 일 단건 조회', () => {
+    test('식별자로 할 일을 조회하고 없으면 오류를 낸다', () => {
+      const todo = todoStore.addTodo('조회할 할 일');
+
+      expect(todoStore.getTodo(todo.id)).toEqual(todo);
+      expect(() => todoStore.getTodo('없는-식별자')).toThrow('할 일을 찾을 수 없습니다.');
+    });
+  });
 });
