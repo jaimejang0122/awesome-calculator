@@ -4,6 +4,14 @@ function copyTodo(todo) {
   return { ...todo };
 }
 
+function requireTodo(todos, id) {
+  const todo = todos.find((item) => item.id === id);
+  if (!todo) {
+    throw new Error('할 일을 찾을 수 없습니다.');
+  }
+  return todo;
+}
+
 function createTodoStore() {
   const todos = [];
 
@@ -28,11 +36,7 @@ function createTodoStore() {
         .map(copyTodo);
     },
     getTodo(id) {
-      const todo = todos.find((item) => item.id === id);
-      if (!todo) {
-        throw new Error('할 일을 찾을 수 없습니다.');
-      }
-      return copyTodo(todo);
+      return copyTodo(requireTodo(todos, id));
     },
   };
 }
