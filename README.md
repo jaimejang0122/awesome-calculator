@@ -1,41 +1,64 @@
 # Awesome Calculator
 
-A simple calculator library for basic arithmetic in JavaScript.
+A JavaScript calculator library and lightweight HTTP service for basic arithmetic.
 
-## Features
+## Install the npm package
 
-- Basic addition, subtraction, multiplication, and division
-- Throws an error when dividing by zero
-
-## Installation
+The package is published to GitHub Packages. Authenticate with a GitHub token that
+has package read access, then install it:
 
 ```bash
-npm install
+npm install @jaimejang0122/awesome-calculator
 ```
 
-## Usage
+The repository `.npmrc` maps the `@jaimejang0122` scope to GitHub Packages.
+
+## Use the calculator
 
 ```js
-const Calculator = require('./index');
+const Calculator = require('@jaimejang0122/awesome-calculator');
 
 const calculator = new Calculator();
 console.log(calculator.add(2, 3)); // 5
 console.log(calculator.divide(10, 2)); // 5
 ```
 
-## Testing
+The calculator supports `add`, `subtract`, `multiply`, and `divide`. Division by
+zero throws an error.
+
+## Run the HTTP service
 
 ```bash
-npm test
+node server.js
 ```
 
-## Contributing
+The service listens on port 3000 by default. Set `PORT` to use another port.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and contribution guidelines.
+- `GET /health` returns `{"status":"ok"}`.
+- `GET /calc?op=add&a=2&b=3` returns `{"result":5}`. Supported operations are
+  `add`, `subtract`, `multiply`, and `divide`.
 
-## Code of Conduct
+Run it in Docker:
 
-See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+```bash
+docker build -t awesome-calculator .
+docker run --rm -p 3000:3000 awesome-calculator
+```
+
+The image is published to
+`ghcr.io/jaimejang0122/awesome-calculator` on pushes to `main` and version tags.
+
+## Development
+
+```bash
+npm ci
+npm test
+npm run lint
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and
+[docs/dependency-management-report.md](docs/dependency-management-report.md) for
+the package, container, Dependabot, and security automation details.
 
 ## License
 
