@@ -69,4 +69,14 @@ describe('Todo 메모리 저장소', () => {
       expect(todoStore.listTodos(false)).toHaveLength(1);
     });
   });
+
+  describe('할 일 삭제', () => {
+    test('식별자로 할 일을 삭제한다', () => {
+      const todo = todoStore.addTodo('삭제할 할 일');
+
+      expect(todoStore.deleteTodo(todo.id)).toEqual(todo);
+      expect(todoStore.listTodos()).toEqual([]);
+      expect(() => todoStore.getTodo(todo.id)).toThrow('할 일을 찾을 수 없습니다.');
+    });
+  });
 });
