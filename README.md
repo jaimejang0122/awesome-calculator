@@ -8,8 +8,8 @@
 | 라이브 API 헬스체크 | [Render API 상태](https://awesome-calculator-rub6.onrender.com/health) |
 | PR 프리뷰 예시 | [PR #21](https://github.com/jaimejang0122/awesome-calculator/pull/21) |
 | 배포 워크플로우 | [Pages](./.github/workflows/deploy-pages.yml), [Render](./.github/workflows/deploy-render.yml), [Uptime Monitor](./.github/workflows/uptime-monitor.yml) |
-| 최근 Pages 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105537823) |
-| 최근 Render 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105586191) |
+| 최근 Pages 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105984075) |
+| 최근 Render 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49106038029) |
 | 롤백 테스트 | [실행 결과](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49103209423) — 의도된 실패로 종료되며 롤백 성공 |
 | 최근 Uptime Monitor | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105867484) |
 | 배포 문서 | [전략 설계](./docs/deployment-strategy.md), [구현 보고서](./docs/deployment-report.md) |
