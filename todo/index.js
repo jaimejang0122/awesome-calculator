@@ -5,13 +5,14 @@ function createTodoStore() {
 
   return {
     addTodo(title) {
-      if (typeof title !== 'string' || title.trim() === '') {
+      const normalizedTitle = typeof title === 'string' ? title.trim() : '';
+      if (normalizedTitle === '') {
         throw new TypeError('제목은 비어 있을 수 없습니다.');
       }
 
       const todo = {
         id: randomUUID(),
-        title: title.trim(),
+        title: normalizedTitle,
         completed: false,
       };
       todos.push(todo);
