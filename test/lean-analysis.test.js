@@ -107,4 +107,54 @@ describe('Lean 실험 분석', () => {
 
     expect(() => loadData(temporaryDirectory)).toThrow('노출 없는 전환');
   });
+
+  test('분석 일수에 따라 최근 자료만 집계한다', () => {
+    const currentDate = new Date().toISOString().slice(0, 10);
+    const oldDate = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+    const makeSession = (date, sessionId) => {
+      const timestamp = `${date}T12:00:00.000Z`;
+      const userId = `user-${sessionId}`;
+      const base = {
+        experimentName: 'resultStyleExperiment',
+        userId,
+        tier: 'general',
+        variant: 'control',
+        timestamp,
+      };
+      return [
+        {
+          recordType: 'session',
+          sessionId,
+          timestamp,
+          calculationCount: 1,
+          apiErrorCount: 0,
+        },
+        {
+          recordType: 'event',
+          sessionId,
+          request: { ...base, type: 'exposure' },
+        },
+      ];
+    };
+    const records = [
+      ...makeSession(oldDate, 'old'),
+      ...makeSession(currentDate, 'current'),
+    ];
+    fs.writeFileSync(
+      path.join(temporaryDirectory, 'sessions.jsonl'),
+      `${records.map((record) => JSON.stringify(record)).join('\n')}\n`,
+    );
+
+    const summary = summarize(temporaryDirectory, { sinceDays: 7 });
+
+    expect(summary.variants.control.sessions).toBe(1);
+    expect(summary.sinceDate).toBeTruthy();
+  });
+
+  test('잘못된 분석 일수는 오류로 처리한다', () => {
+    expect(() => summarize(temporaryDirectory, { sinceDays: 0 }))
+      .toThrow('분석 일수는 1 이상의 정수');
+  });
 });
