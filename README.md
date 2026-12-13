@@ -1,5 +1,21 @@
 # 어썸 계산기
 
+## 배포 과제 제출 안내
+
+| 구분 | 링크 및 확인 |
+| --- | --- |
+| 라이브 프런트엔드 | [계산기 화면](https://jaimejang0122.github.io/awesome-calculator/) |
+| 라이브 API 헬스체크 | [Render API 상태](https://awesome-calculator-rub6.onrender.com/health) |
+| PR 프리뷰 예시 | [PR #21](https://github.com/jaimejang0122/awesome-calculator/pull/21) |
+| 배포 워크플로우 | [Pages](./.github/workflows/deploy-pages.yml), [Render](./.github/workflows/deploy-render.yml), [Uptime Monitor](./.github/workflows/uptime-monitor.yml) |
+| 최근 Pages 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49104142700) |
+| 최근 Render 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49104192993) |
+| 롤백 테스트 | [실행 결과](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49103209423) — 의도된 실패로 종료되며 롤백 성공 |
+| 최근 Uptime Monitor | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49103750183) |
+| 배포 문서 | [전략 설계](./docs/deployment-strategy.md), [구현 보고서](./docs/deployment-report.md) |
+
+Render 무료 플랜이라 첫 접속 시 30~60초 걸릴 수 있습니다.
+
 기본 산술 연산을 제공하는 JavaScript 계산기 라이브러리이자 가벼운 HTTP 서비스입니다.
 
 [![Pages 배포](https://github.com/jaimejang0122/awesome-calculator/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/jaimejang0122/awesome-calculator/actions/workflows/deploy-pages.yml)
