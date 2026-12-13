@@ -8,7 +8,7 @@
 ## 라이브 서비스
 
 - 계산기 화면: [https://jaimejang0122.github.io/awesome-calculator/](https://jaimejang0122.github.io/awesome-calculator/)
-- API 주소: 저장소 변수 `API_BASE_URL`에 설정된 Render 서비스 주소
+- API 상태: [https://awesome-calculator-rub6.onrender.com/health](https://awesome-calculator-rub6.onrender.com/health)
 
 API 연결과 Render 자동 배포를 사용하려면 저장소 Actions 변수 `API_BASE_URL`, `RENDER_URL`에
 Render 서비스의 기본 주소를 각각 등록하고, 비밀 값 `RENDER_DEPLOY_HOOK`에 Render 배포
