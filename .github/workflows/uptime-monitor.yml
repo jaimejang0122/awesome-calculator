@@ -1,0 +1,96 @@
+name: Uptime Monitor
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    env:
+      RENDER_URL: ${{ vars.RENDER_URL }}
+    steps:
+      - name: API 상태 확인
+        id: health
+        continue-on-error: true
+        run: |
+          set -u
+          start_time=$SECONDS
+          healthy=false
+          response_time=""
+          version=""
+          commit=""
+
+          while (( SECONDS - start_time < 60 )); do
+            response=$(curl --silent --show-error --max-time 5 --output /tmp/uptime-health.json \
+              --write-out '%{http_code} %{time_total}' "${RENDER_URL%/}/health" 2>/dev/null || true)
+            status_code=${response%% *}
+            response_time=${response#* }
+            if [ "$status_code" = "200" ] && [ "$(jq -r '.status // empty' /tmp/uptime-health.json 2>/dev/null || true)" = "ok" ]; then
+              healthy=true
+              version=$(jq -r '.version // empty' /tmp/uptime-health.json)
+              commit=$(jq -r '.commit // empty' /tmp/uptime-health.json)
+              break
+            fi
+            sleep 5
+          done
+
+          if [ "$healthy" = "true" ]; then
+            echo "healthy=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "## API 모니터링 결과"
+              echo "- 상태: 정상"
+              echo "- 응답 시간: ${response_time}초"
+              echo "- 버전: ${version:-확인 불가}"
+              echo "- 커밋: ${commit:-확인 불가}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## API 모니터링 결과"
+              echo "- 상태: 응답 없음 또는 비정상"
+              echo "- 재시도 제한: 60초"
+              echo "- 마지막 응답 시간: ${response_time:-측정 불가}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - name: 서비스 장애 이슈 생성 또는 갱신
+        if: steps.health.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          gh label create service-down --color D73A4A --description "서비스 상태 확인 실패" --force
+          issue_number=$(gh issue list --repo "$REPOSITORY" --state open --label service-down --json number --jq '.[0].number // empty')
+          body="Render API 상태 확인에 실패했습니다. URL: ${RENDER_URL:-설정되지 않음}. 실행 기록: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ -z "$issue_number" ]; then
+            issue_url=$(gh issue create --repo "$REPOSITORY" --title "서비스 장애: API 상태 확인 실패" --label service-down --body "$body")
+            echo "- 장애 이슈: ${issue_url}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh issue comment "$issue_number" --repo "$REPOSITORY" --body "$body"
+            echo "- 갱신한 장애 이슈: #${issue_number}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: 서비스 복구 시 장애 이슈 종료
+        if: steps.health.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          issue_number=$(gh issue list --repo "$REPOSITORY" --state open --label service-down --json number --jq '.[0].number // empty')
+          if [ -n "$issue_number" ]; then
+            gh issue comment "$issue_number" --repo "$REPOSITORY" --body "API 응답이 정상으로 복구되어 이슈를 종료합니다. 실행 기록: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            gh issue close "$issue_number" --repo "$REPOSITORY" --reason completed
+            echo "- 복구 처리: 장애 이슈 #${issue_number} 종료" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- 복구 처리: 종료할 장애 이슈가 없습니다." >> "$GITHUB_STEP_SUMMARY"
+          fi
+

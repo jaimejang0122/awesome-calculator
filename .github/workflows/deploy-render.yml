@@ -1,0 +1,145 @@
+name: Deploy Render
+
+on:
+  workflow_run:
+    workflows: [Publish Docker image]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: 배포 후 헬스체크 실패를 재현합니다
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.RENDER_URL }}
+    env:
+      RENDER_URL: ${{ vars.RENDER_URL }}
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      DEPLOY_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      SIMULATE_FAILURE: ${{ inputs.simulate_failure || false }}
+    steps:
+      - name: 배포 훅 설정 확인
+        id: preflight
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK 비밀 값이 없어 Render 배포를 건너뜁니다."
+            echo "Render 배포 설정이 없어 배포를 건너뛰었습니다." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 이미지 배포 및 헬스체크, 실패 시 롤백
+        if: steps.preflight.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+
+          image="ghcr.io/jaimejang0122/awesome-calculator:sha-${DEPLOY_COMMIT:0:7}"
+          if ! previous_commit=$(gh run list --workflow deploy-render.yml --status success --limit 1 --json headSha --jq '.[0].headSha // empty'); then
+            echo "직전 성공 배포 실행을 조회할 수 없습니다." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          hook_url=$(python3 - "$RENDER_DEPLOY_HOOK" "$image" <<'PY'
+          import sys
+          from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+          hook, image_url = sys.argv[1:]
+          parts = urlsplit(hook)
+          query = parse_qsl(parts.query, keep_blank_values=True)
+          query.append(("imgURL", image_url))
+          print(urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)))
+          PY
+          )
+
+          request_deploy() {
+            curl --silent --show-error --fail --request POST "$1" --output /dev/null
+          }
+
+          check_health() {
+            local expected_commit="$1"
+            local start_time=$SECONDS
+            local response
+            local status_code
+            while (( SECONDS - start_time < 300 )); do
+              response=$(curl --silent --show-error --max-time 10 --output /tmp/render-health.json \
+                --write-out '%{http_code} %{time_total}' "${RENDER_URL%/}/health" 2>/dev/null || true)
+              status_code=${response%% *}
+              response_time=${response#* }
+              actual_commit=$(jq -r '.commit // empty' /tmp/render-health.json 2>/dev/null || true)
+              actual_version=$(jq -r '.version // empty' /tmp/render-health.json 2>/dev/null || true)
+              if [ "$status_code" = "200" ] && [ "$actual_commit" = "$expected_commit" ]; then
+                return 0
+              fi
+              sleep 5
+            done
+            return 1
+          }
+
+          request_deploy "$hook_url" || deploy_failed=true
+          deploy_failed=${deploy_failed:-false}
+          expected_commit="$DEPLOY_COMMIT"
+          if [ "$SIMULATE_FAILURE" = "true" ]; then
+            expected_commit="intentional-mismatch"
+          fi
+
+          if [ "$deploy_failed" = "false" ] && check_health "$expected_commit"; then
+            {
+              echo "## 배포 결과"
+              echo "- 상태: 성공"
+              echo "- 응답 시간: ${response_time}초"
+              echo "- 버전: ${actual_version:-확인 불가}"
+              echo "- 커밋: ${actual_commit}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          {
+            echo "## 배포 결과"
+            echo "- 상태: 실패"
+            echo "- 배포 대상 커밋: ${DEPLOY_COMMIT}"
+            echo "- 마지막 응답 커밋: ${actual_commit:-응답 없음}"
+            echo "- 롤백 대상 커밋: ${previous_commit:-이전 성공 실행 없음}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -z "$previous_commit" ]; then
+            echo "- 롤백: 이전 성공 실행이 없어 수행할 수 없습니다." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          rollback_image="ghcr.io/jaimejang0122/awesome-calculator:sha-${previous_commit:0:7}"
+          rollback_url=$(python3 - "$RENDER_DEPLOY_HOOK" "$rollback_image" <<'PY'
+          import sys
+          from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+          hook, image_url = sys.argv[1:]
+          parts = urlsplit(hook)
+          query = parse_qsl(parts.query, keep_blank_values=True)
+          query.append(("imgURL", image_url))
+          print(urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)))
+          PY
+          )
+          if request_deploy "$rollback_url" && check_health "$previous_commit"; then
+            {
+              echo "- 롤백: 성공"
+              echo "- 롤백 응답 시간: ${response_time}초"
+              echo "- 롤백 버전: ${actual_version:-확인 불가}"
+              echo "- 롤백 확인 커밋: ${actual_commit}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- 롤백: 배포 또는 헬스체크 실패" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 1
+

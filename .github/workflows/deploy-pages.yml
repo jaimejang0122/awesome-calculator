@@ -1,0 +1,55 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: write
+  deployments: read
+  pull-requests: write
+
+jobs:
+  deploy-main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 정적 사이트 준비
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          mkdir -p site
+          cp -R web/. site/
+          node -e 'const fs = require("node:fs"); fs.writeFileSync("site/config.js", `window.API_BASE_URL = ${JSON.stringify(process.env.API_BASE_URL || "")};\n`);'
+      - name: GitHub Pages 배포
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: site
+          clean-exclude: |
+            pr-preview/**
+
+  deploy-preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 프리뷰 사이트 준비
+        if: github.event.action != 'closed'
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          mkdir -p site
+          cp -R web/. site/
+          node -e 'const fs = require("node:fs"); fs.writeFileSync("site/config.js", `window.API_BASE_URL = ${JSON.stringify(process.env.API_BASE_URL || "")};\n`);'
+      - name: 프리뷰 배포 및 PR 링크 안내
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: site
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          wait-for-pages-deployment: true
+
