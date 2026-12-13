@@ -38,6 +38,16 @@ function createTodoStore() {
     getTodo(id) {
       return copyTodo(requireTodo(todos, id));
     },
+    updateTodo(id, title) {
+      const todo = requireTodo(todos, id);
+      const normalizedTitle = typeof title === 'string' ? title.trim() : '';
+      if (normalizedTitle === '') {
+        throw new TypeError('제목은 비어 있을 수 없습니다.');
+      }
+
+      todo.title = normalizedTitle;
+      return copyTodo(todo);
+    },
   };
 }
 
