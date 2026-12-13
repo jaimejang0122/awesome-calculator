@@ -1,7 +1,20 @@
 {
-  "name": "awesome-calculator",
+  "name": "@jaimejang0122/awesome-calculator",
   "version": "1.0.0",
   "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaimejang0122/awesome-calculator.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "index.js",
+    "server.js",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "lint": "eslint .",
     "test": "jest",
