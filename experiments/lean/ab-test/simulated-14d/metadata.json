@@ -1,0 +1,9 @@
+{
+  "dataClassification": "고정 seed 기반 시뮬레이션 데이터",
+  "generatedAt": "2026-12-13",
+  "seed": 20261213,
+  "sessionsPerPersonaPerDay": 8,
+  "simulatedApiErrorProbability": 0.01,
+  "conversionAssumption": "재계산 확률과 treatment의 복사 버튼 사용 확률을 합쳐 세션 전환을 생성합니다.",
+  "variantSource": "flags/index.js의 getVariant"
+}

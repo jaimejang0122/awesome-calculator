@@ -1,0 +1,349 @@
+{
+  "metadata": {
+    "dataClassification": "LLM이 생성한 합성 페르소나와 시나리오",
+    "generatedAt": "2026-12-13",
+    "note": "실제 인터뷰 참가자나 실제 사용자 조사 자료가 아닙니다."
+  },
+  "personas": [
+    {
+      "id": "math-tutor",
+      "userId": "lean-persona-1",
+      "name": "수학 과외 대학생",
+      "background": "대학생이며 수업 준비 중 예제를 빠르게 확인한다.",
+      "goal": "소수와 정수 계산을 정확하게 확인하고 최근 계산을 되짚는다.",
+      "skillLevel": 4,
+      "patience": 3,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.3,
+        "copyButtonUseProbability": 0.45,
+        "helpSeekingProbability": 0.15,
+        "errorTolerance": 0.35
+      },
+      "scenarios": [
+        {
+          "id": "decimal-multiplication",
+          "description": "수업 예제의 곱셈 결과를 확인한다.",
+          "operation": "multiply",
+          "a": 7.5,
+          "b": 8,
+          "expectedResult": 60
+        },
+        {
+          "id": "division-check",
+          "description": "나눗셈 결과를 다시 계산해 수업 노트에 옮긴다.",
+          "operation": "divide",
+          "a": 144,
+          "b": 12,
+          "expectedResult": 12
+        }
+      ]
+    },
+    {
+      "id": "accountant",
+      "userId": "lean-persona-2",
+      "name": "엑셀에 익숙한 회계 직장인",
+      "background": "스프레드시트는 능숙하지만 모바일 웹 계산기는 처음 사용한다.",
+      "goal": "비용 합계를 빠르게 검산하고 결과를 복사한다.",
+      "skillLevel": 4,
+      "patience": 2,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.22,
+        "copyButtonUseProbability": 0.85,
+        "helpSeekingProbability": 0.1,
+        "errorTolerance": 0.2
+      },
+      "scenarios": [
+        {
+          "id": "invoice-total",
+          "description": "청구서 금액을 곱해 검산한다.",
+          "operation": "multiply",
+          "a": 19.5,
+          "b": 4,
+          "expectedResult": 78
+        },
+        {
+          "id": "unit-cost",
+          "description": "총액을 수량으로 나누어 단가를 확인한다.",
+          "operation": "divide",
+          "a": 240,
+          "b": 8,
+          "expectedResult": 30
+        }
+      ]
+    },
+    {
+      "id": "senior-mobile",
+      "userId": "lean-persona-3",
+      "name": "스마트폰만 쓰는 고령자",
+      "background": "주로 스마트폰을 사용하며 작은 입력 칸과 복잡한 선택을 부담스러워한다.",
+      "goal": "생활비를 더하고 계산 결과를 큰 글씨로 쉽게 확인한다.",
+      "skillLevel": 1,
+      "patience": 2,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.12,
+        "copyButtonUseProbability": 0.08,
+        "helpSeekingProbability": 0.7,
+        "errorTolerance": 0.12
+      },
+      "scenarios": [
+        {
+          "id": "living-costs",
+          "description": "두 지출 금액을 더한다.",
+          "operation": "add",
+          "a": 9,
+          "b": 6,
+          "expectedResult": 15
+        },
+        {
+          "id": "change-calculation",
+          "description": "입력값을 바꾸어 거스름돈 차이를 확인한다.",
+          "operation": "subtract",
+          "a": 20,
+          "b": 7,
+          "expectedResult": 13
+        }
+      ]
+    },
+    {
+      "id": "low-vision",
+      "userId": "lean-persona-4",
+      "name": "시각 약자",
+      "background": "화면 확대와 고대비 설정을 자주 사용하며 결과를 놓치지 않는지 살핀다.",
+      "goal": "결과를 분명하게 확인하고 숫자 입력을 실수 없이 마친다.",
+      "skillLevel": 3,
+      "patience": 3,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.28,
+        "copyButtonUseProbability": 0.38,
+        "helpSeekingProbability": 0.3,
+        "errorTolerance": 0.25
+      },
+      "scenarios": [
+        {
+          "id": "large-addition",
+          "description": "큰 수와 소수를 더해 결과를 확인한다.",
+          "operation": "add",
+          "a": 123.4,
+          "b": 6.6,
+          "expectedResult": 130
+        },
+        {
+          "id": "clear-division",
+          "description": "나눗셈 결과가 눈에 잘 띄는지 확인한다.",
+          "operation": "divide",
+          "a": 144,
+          "b": 12,
+          "expectedResult": 12
+        }
+      ]
+    },
+    {
+      "id": "fast-developer",
+      "userId": "lean-persona-5",
+      "name": "빠른 계산만 원하는 개발자",
+      "background": "키보드 사용에 익숙하고 불필요한 화면 요소와 대기 시간을 싫어한다.",
+      "goal": "두 번의 간단한 계산을 최소한의 조작으로 끝낸다.",
+      "skillLevel": 5,
+      "patience": 1,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.55,
+        "copyButtonUseProbability": 0.18,
+        "helpSeekingProbability": 0.02,
+        "errorTolerance": 0.4
+      },
+      "scenarios": [
+        {
+          "id": "quick-division",
+          "description": "메모리에 있는 값을 빠르게 나눈다.",
+          "operation": "divide",
+          "a": 1024,
+          "b": 2,
+          "expectedResult": 512
+        },
+        {
+          "id": "quick-multiplication",
+          "description": "두 정수를 곱하고 결과를 확인한다.",
+          "operation": "multiply",
+          "a": 19,
+          "b": 23,
+          "expectedResult": 437
+        }
+      ]
+    },
+    {
+      "id": "new-parent",
+      "userId": "lean-persona-6",
+      "name": "처음 쓰는 학부모",
+      "background": "가정에서 아이 숙제와 준비물을 확인하며 계산기를 가끔 쓴다.",
+      "goal": "아이와 함께 쉬운 산술 문제를 풀고 결과를 확인한다.",
+      "skillLevel": 2,
+      "patience": 4,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.18,
+        "copyButtonUseProbability": 0.12,
+        "helpSeekingProbability": 0.48,
+        "errorTolerance": 0.3
+      },
+      "scenarios": [
+        {
+          "id": "school-supplies",
+          "description": "학용품 수량을 더한다.",
+          "operation": "add",
+          "a": 3,
+          "b": 4,
+          "expectedResult": 7
+        },
+        {
+          "id": "remaining-items",
+          "description": "준비물 중 남은 수량을 계산한다.",
+          "operation": "subtract",
+          "a": 10,
+          "b": 6,
+          "expectedResult": 4
+        }
+      ]
+    },
+    {
+      "id": "beta-tester",
+      "userId": "lean-persona-7",
+      "name": "베타 테스터",
+      "background": "새 기능을 시험하고 예상과 다른 동작을 꼼꼼히 기록한다.",
+      "goal": "베타 연산을 시험하고 계산 이력이 올바르게 남는지 본다.",
+      "skillLevel": 4,
+      "patience": 4,
+      "tier": "beta",
+      "behavior": {
+        "recalculationProbability": 0.42,
+        "copyButtonUseProbability": 0.52,
+        "helpSeekingProbability": 0.2,
+        "errorTolerance": 0.55
+      },
+      "scenarios": [
+        {
+          "id": "power-operation",
+          "description": "베타 거듭제곱 연산을 사용한다.",
+          "operation": "power",
+          "a": 2,
+          "b": 8,
+          "expectedResult": 256
+        },
+        {
+          "id": "fractional-power",
+          "description": "소수 밑의 거듭제곱 결과를 확인한다.",
+          "operation": "power",
+          "a": 1.5,
+          "b": 3,
+          "expectedResult": 3.375
+        }
+      ]
+    },
+    {
+      "id": "accessibility-first",
+      "userId": "lean-persona-8",
+      "name": "접근성 중시 사용자",
+      "background": "키보드 탐색과 보조 기술에서 상태 안내가 끊기지 않는지 확인한다.",
+      "goal": "키보드만으로 계산을 완료하고 결과 변경을 알아차린다.",
+      "skillLevel": 3,
+      "patience": 4,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.3,
+        "copyButtonUseProbability": 0.48,
+        "helpSeekingProbability": 0.28,
+        "errorTolerance": 0.22
+      },
+      "scenarios": [
+        {
+          "id": "accessible-multiplication",
+          "description": "곱셈을 완료하고 결과 알림을 확인한다.",
+          "operation": "multiply",
+          "a": 25,
+          "b": 4,
+          "expectedResult": 100
+        },
+        {
+          "id": "accessible-subtraction",
+          "description": "빼기 결과를 확인하고 다시 계산한다.",
+          "operation": "subtract",
+          "a": 99,
+          "b": 2,
+          "expectedResult": 97
+        }
+      ]
+    },
+    {
+      "id": "slow-network",
+      "userId": "lean-persona-9",
+      "name": "느린 인터넷 사용자",
+      "background": "이동 중 불안정한 연결을 사용하며 응답 지연과 재시도에 민감하다.",
+      "goal": "응답이 늦더라도 계산이 끝났는지 확인하고 중복 입력을 피한다.",
+      "skillLevel": 2,
+      "patience": 1,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.38,
+        "copyButtonUseProbability": 0.24,
+        "helpSeekingProbability": 0.22,
+        "errorTolerance": 0.08
+      },
+      "scenarios": [
+        {
+          "id": "delayed-division",
+          "description": "연결이 느린 상황을 고려해 나눗셈 완료를 기다린다.",
+          "operation": "divide",
+          "a": 48,
+          "b": 6,
+          "expectedResult": 8
+        },
+        {
+          "id": "delayed-addition",
+          "description": "덧셈 결과를 기다린 뒤 값을 확인한다.",
+          "operation": "add",
+          "a": 12,
+          "b": 13,
+          "expectedResult": 25
+        }
+      ]
+    },
+    {
+      "id": "ux-critic",
+      "userId": "lean-persona-10",
+      "name": "비판적인 UX 디자이너",
+      "background": "폼의 시각적 계층과 문구가 작업 흐름에 맞는지 평가한다.",
+      "goal": "입력·결과·기록의 시각적 우선순위와 피드백을 살핀다.",
+      "skillLevel": 4,
+      "patience": 3,
+      "tier": "general",
+      "behavior": {
+        "recalculationProbability": 0.25,
+        "copyButtonUseProbability": 0.32,
+        "helpSeekingProbability": 0.12,
+        "errorTolerance": 0.3
+      },
+      "scenarios": [
+        {
+          "id": "small-decimal",
+          "description": "작은 소수 덧셈 뒤 결과 강조를 평가한다.",
+          "operation": "add",
+          "a": 0.1,
+          "b": 0.2,
+          "expectedResult": 0.30000000000000004
+        },
+        {
+          "id": "zero-result",
+          "description": "결과가 0일 때 화면이 모호하지 않은지 확인한다.",
+          "operation": "multiply",
+          "a": 5,
+          "b": 0,
+          "expectedResult": 0
+        }
+      ]
+    }
+  ]
+}
