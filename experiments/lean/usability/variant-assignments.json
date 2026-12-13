@@ -1,0 +1,66 @@
+{
+  "dataClassification": "실제 라이브 /flags 응답을 화면에 표시된 값으로 확인한 합성 페르소나 할당",
+  "pageUrl": "https://jaimejang0122.github.io/awesome-calculator/",
+  "assignments": [
+    {
+      "personaId": "math-tutor",
+      "userId": "lean-persona-1",
+      "tier": "general",
+      "variant": "treatment"
+    },
+    {
+      "personaId": "accountant",
+      "userId": "lean-persona-2",
+      "tier": "general",
+      "variant": "treatment"
+    },
+    {
+      "personaId": "senior-mobile",
+      "userId": "lean-persona-3",
+      "tier": "general",
+      "variant": "control"
+    },
+    {
+      "personaId": "low-vision",
+      "userId": "lean-persona-4",
+      "tier": "general",
+      "variant": "treatment"
+    },
+    {
+      "personaId": "fast-developer",
+      "userId": "lean-persona-5",
+      "tier": "general",
+      "variant": "treatment"
+    },
+    {
+      "personaId": "new-parent",
+      "userId": "lean-persona-6",
+      "tier": "general",
+      "variant": "control"
+    },
+    {
+      "personaId": "beta-tester",
+      "userId": "lean-persona-7",
+      "tier": "beta",
+      "variant": "control"
+    },
+    {
+      "personaId": "accessibility-first",
+      "userId": "lean-persona-8",
+      "tier": "general",
+      "variant": "treatment"
+    },
+    {
+      "personaId": "slow-network",
+      "userId": "lean-persona-9",
+      "tier": "general",
+      "variant": "control"
+    },
+    {
+      "personaId": "ux-critic",
+      "userId": "lean-persona-10",
+      "tier": "general",
+      "variant": "control"
+    }
+  ]
+}

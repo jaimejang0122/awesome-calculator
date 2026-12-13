@@ -1,0 +1,431 @@
+{
+  "dataClassification": "LLM이 생성한 합성 사용자 피드백이며 실제 인터뷰·설문 발언이 아닙니다.",
+  "source": "실제 라이브 앱에서 실행한 Playwright 관측과 합성 페르소나 설명을 바탕으로 LLM이 생성",
+  "generatedAt": "2026-12-13",
+  "hypotheses": [
+    {
+      "id": "task-completion",
+      "name": "합성 페르소나 시나리오의 90% 이상을 완료할 수 있다",
+      "threshold": 0.9,
+      "evidence": "라이브 앱 Playwright 시나리오의 실제 계산 결과와 성공 여부"
+    },
+    {
+      "id": "treatment-satisfaction",
+      "name": "treatment의 LLM 합성 만족도가 control보다 0.5점 이상 높다",
+      "threshold": 0.5,
+      "evidence": "각 variant 5명인 LLM 생성 합성 평가 점수 차이"
+    }
+  ],
+  "personas": [
+    {
+      "personaId": "math-tutor",
+      "userId": "lean-persona-1",
+      "variant": "treatment",
+      "tier": "general",
+      "satisfaction": 4,
+      "good": "최근 계산 기록이 보여 수업 예제를 다시 확인하기 쉽다.",
+      "discomfort": "계산 기록을 빠르게 훑거나 특정 연산만 찾는 기능은 없다.",
+      "wantedFeatures": [
+        "계산 기록 검색·필터"
+      ],
+      "complaints": [
+        "계산 기록을 빠르게 훑는 필터·정렬이 없음"
+      ],
+      "quotes": [
+        "결과와 기록을 한 화면에서 확인할 수 있어 수업 준비에 편리하다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "decimal-multiplication",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 461,
+          "expectedResult": 60,
+          "observedResult": "결과: 60",
+          "screenshot": "screenshots/math-tutor-decimal-multiplication.png"
+        },
+        {
+          "scenarioId": "division-check",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 390,
+          "expectedResult": 12,
+          "observedResult": "결과: 12",
+          "screenshot": "screenshots/math-tutor-division-check.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 425.5
+    },
+    {
+      "personaId": "accountant",
+      "userId": "lean-persona-2",
+      "variant": "treatment",
+      "tier": "general",
+      "satisfaction": 4,
+      "good": "계산 결과 복사 버튼으로 숫자를 옮기는 흐름이 짧다.",
+      "discomfort": "복사한 결과를 다시 찾거나 기록과 연결하는 기능이 없다.",
+      "wantedFeatures": [
+        "복사 완료 알림 강화",
+        "계산 기록 검색"
+      ],
+      "complaints": [
+        "계산 기록을 빠르게 훑는 필터·정렬이 없음",
+        "저장·복사 상태 안내를 더 분명히 표시"
+      ],
+      "quotes": [
+        "복사 버튼은 유용하지만 복사한 값이 어디에 쓰였는지 기록하고 싶다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "invoice-total",
+          "success": true,
+          "copied": true,
+          "elapsedMs": 409,
+          "expectedResult": 78,
+          "observedResult": "결과: 78",
+          "screenshot": "screenshots/accountant-invoice-total.png"
+        },
+        {
+          "scenarioId": "unit-cost",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 390,
+          "expectedResult": 30,
+          "observedResult": "결과: 30",
+          "screenshot": "screenshots/accountant-unit-cost.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 399.5
+    },
+    {
+      "personaId": "senior-mobile",
+      "userId": "lean-persona-3",
+      "variant": "control",
+      "tier": "general",
+      "satisfaction": 3,
+      "good": "기본 계산 입력과 결과 확인 절차가 단순하다.",
+      "discomfort": "숫자와 선택 항목을 더 크게 보고 싶고 기능 설명이 낯설다.",
+      "wantedFeatures": [
+        "글자 크기 조절",
+        "큰 입력 버튼"
+      ],
+      "complaints": [
+        "접근성·글자 크기 조절 부족"
+      ],
+      "quotes": [
+        "계산은 잘 됐지만 숫자를 더 크게 키우는 방법을 찾지 못했다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "living-costs",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 391,
+          "expectedResult": 15,
+          "observedResult": "결과: 15",
+          "screenshot": "screenshots/senior-mobile-living-costs.png"
+        },
+        {
+          "scenarioId": "change-calculation",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 387,
+          "expectedResult": 13,
+          "observedResult": "결과: 13",
+          "screenshot": "screenshots/senior-mobile-change-calculation.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 389
+    },
+    {
+      "personaId": "low-vision",
+      "userId": "lean-persona-4",
+      "variant": "treatment",
+      "tier": "general",
+      "satisfaction": 3,
+      "good": "결과 강조 스타일이 결과 위치를 찾는 데 도움이 된다.",
+      "discomfort": "고대비·글자 크기를 직접 조절하는 설정이 없다.",
+      "wantedFeatures": [
+        "고대비 테마",
+        "결과 글자 크기 조절"
+      ],
+      "complaints": [
+        "접근성·글자 크기 조절 부족"
+      ],
+      "quotes": [
+        "강조된 결과는 눈에 들어오지만 화면 대비를 직접 바꿀 수 있으면 좋겠다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "large-addition",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 402,
+          "expectedResult": 130,
+          "observedResult": "결과: 130",
+          "screenshot": "screenshots/low-vision-large-addition.png"
+        },
+        {
+          "scenarioId": "clear-division",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 890,
+          "expectedResult": 12,
+          "observedResult": "결과: 12",
+          "screenshot": "screenshots/low-vision-clear-division.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 646
+    },
+    {
+      "personaId": "fast-developer",
+      "userId": "lean-persona-5",
+      "variant": "treatment",
+      "tier": "general",
+      "satisfaction": 4,
+      "good": "계산 결과를 빠르게 확인하고 복사 기능도 바로 사용할 수 있다.",
+      "discomfort": "사용자 설정과 플래그 안내가 계산 작업보다 먼저 눈에 띈다.",
+      "wantedFeatures": [
+        "간단 모드",
+        "키보드 단축키"
+      ],
+      "complaints": [
+        "저장·복사 상태 안내를 더 분명히 표시"
+      ],
+      "quotes": [
+        "계산 자체는 빠르다. 자주 쓰는 사람을 위한 간단 화면이 있으면 더 좋겠다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "quick-division",
+          "success": true,
+          "copied": true,
+          "elapsedMs": 910,
+          "expectedResult": 512,
+          "observedResult": "결과: 512",
+          "screenshot": "screenshots/fast-developer-quick-division.png"
+        },
+        {
+          "scenarioId": "quick-multiplication",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 388,
+          "expectedResult": 437,
+          "observedResult": "결과: 437",
+          "screenshot": "screenshots/fast-developer-quick-multiplication.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 649
+    },
+    {
+      "personaId": "new-parent",
+      "userId": "lean-persona-6",
+      "variant": "control",
+      "tier": "general",
+      "satisfaction": 4,
+      "good": "더하기와 빼기 과업을 설명 없이 완료할 수 있었다.",
+      "discomfort": "연산 이름을 처음 보는 사용자에게 기호와 말뜻을 함께 안내하면 좋겠다.",
+      "wantedFeatures": [
+        "쉬운 연산 설명",
+        "최근 계산 다시 불러오기"
+      ],
+      "complaints": [
+        "계산 기록을 빠르게 훑는 필터·정렬이 없음"
+      ],
+      "quotes": [
+        "기본 계산은 간단했다. 아이와 푼 문제를 다시 보는 기능이 있으면 좋겠다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "school-supplies",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 400,
+          "expectedResult": 7,
+          "observedResult": "결과: 7",
+          "screenshot": "screenshots/new-parent-school-supplies.png"
+        },
+        {
+          "scenarioId": "remaining-items",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 886,
+          "expectedResult": 4,
+          "observedResult": "결과: 4",
+          "screenshot": "screenshots/new-parent-remaining-items.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 643
+    },
+    {
+      "personaId": "beta-tester",
+      "userId": "lean-persona-7",
+      "variant": "control",
+      "tier": "beta",
+      "satisfaction": 4,
+      "good": "베타 등급에서 거듭제곱 연산이 실제 계산까지 이어졌다.",
+      "discomfort": "어떤 기능이 등급 제한을 받는지 화면에서 미리 알기 어렵다.",
+      "wantedFeatures": [
+        "베타 기능 안내",
+        "오류 보고 바로가기"
+      ],
+      "complaints": [
+        "저장·복사 상태 안내를 더 분명히 표시"
+      ],
+      "quotes": [
+        "베타 연산은 정상 동작했다. 권한과 변경 내역을 함께 보여 주면 테스트하기 편하다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "power-operation",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 402,
+          "expectedResult": 256,
+          "observedResult": "결과: 256",
+          "screenshot": "screenshots/beta-tester-power-operation.png"
+        },
+        {
+          "scenarioId": "fractional-power",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 401,
+          "expectedResult": 3.375,
+          "observedResult": "결과: 3.375",
+          "screenshot": "screenshots/beta-tester-fractional-power.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 401.5
+    },
+    {
+      "personaId": "accessibility-first",
+      "userId": "lean-persona-8",
+      "variant": "treatment",
+      "tier": "general",
+      "satisfaction": 3,
+      "good": "결과 영역에 상태 알림이 있어 계산 완료를 확인할 수 있다.",
+      "discomfort": "키보드 포커스 이동과 보조 기술에서 안내 순서를 더 검증해야 한다.",
+      "wantedFeatures": [
+        "키보드 탐색 안내",
+        "접근성 설정"
+      ],
+      "complaints": [
+        "접근성·글자 크기 조절 부족"
+      ],
+      "quotes": [
+        "결과는 들리도록 표시되지만 전체 작업 흐름에 대한 접근성 점검이 더 필요하다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "accessible-multiplication",
+          "success": true,
+          "copied": true,
+          "elapsedMs": 405,
+          "expectedResult": 100,
+          "observedResult": "결과: 100",
+          "screenshot": "screenshots/accessibility-first-accessible-multiplication.png"
+        },
+        {
+          "scenarioId": "accessible-subtraction",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 388,
+          "expectedResult": 97,
+          "observedResult": "결과: 97",
+          "screenshot": "screenshots/accessibility-first-accessible-subtraction.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 396.5
+    },
+    {
+      "personaId": "slow-network",
+      "userId": "lean-persona-9",
+      "variant": "control",
+      "tier": "general",
+      "satisfaction": 3,
+      "good": "계산 중 표시 후 결과가 나와 요청 진행을 알 수 있다.",
+      "discomfort": "연결이 느릴 때 재시도나 마지막 성공 시각을 확인하는 기능이 없다.",
+      "wantedFeatures": [
+        "재시도 안내",
+        "오프라인 계산"
+      ],
+      "complaints": [
+        "연결 지연·재시도 안내가 부족"
+      ],
+      "quotes": [
+        "이번 요청은 끝났지만 연결이 끊겼을 때 어떻게 되는지 알려 주면 안심될 것 같다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "delayed-division",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 408,
+          "expectedResult": 8,
+          "observedResult": "결과: 8",
+          "screenshot": "screenshots/slow-network-delayed-division.png"
+        },
+        {
+          "scenarioId": "delayed-addition",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 386,
+          "expectedResult": 25,
+          "observedResult": "결과: 25",
+          "screenshot": "screenshots/slow-network-delayed-addition.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 397
+    },
+    {
+      "personaId": "ux-critic",
+      "userId": "lean-persona-10",
+      "variant": "control",
+      "tier": "general",
+      "satisfaction": 3,
+      "good": "입력과 결과의 기본 순서가 예측 가능하다.",
+      "discomfort": "사용자·플래그 정보와 계산기 본체의 시각적 우선순위가 비슷하다.",
+      "wantedFeatures": [
+        "설정 접기",
+        "계산 이력 검색"
+      ],
+      "complaints": [
+        "계산 기록을 빠르게 훑는 필터·정렬이 없음"
+      ],
+      "quotes": [
+        "기본 과업은 명확하지만 설정 영역을 접으면 계산 흐름이 더 또렷해질 것 같다."
+      ],
+      "tasks": [
+        {
+          "scenarioId": "small-decimal",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 400,
+          "expectedResult": 0.30000000000000004,
+          "observedResult": "결과: 0.30000000000000004",
+          "screenshot": "screenshots/ux-critic-small-decimal.png"
+        },
+        {
+          "scenarioId": "zero-result",
+          "success": true,
+          "copied": false,
+          "elapsedMs": 386,
+          "expectedResult": 0,
+          "observedResult": "결과: 0",
+          "screenshot": "screenshots/ux-critic-zero-result.png"
+        }
+      ],
+      "taskSuccessCount": 2,
+      "averageElapsedMs": 393
+    }
+  ]
+}
