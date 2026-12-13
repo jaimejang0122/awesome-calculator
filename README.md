@@ -1,19 +1,19 @@
-# Awesome Calculator
+# 어썸 계산기
 
-A JavaScript calculator library and lightweight HTTP service for basic arithmetic.
+기본 산술 연산을 제공하는 JavaScript 계산기 라이브러리이자 가벼운 HTTP 서비스입니다.
 
-## Install the npm package
+## npm 패키지 설치
 
-The package is published to GitHub Packages. Authenticate with a GitHub token that
-has package read access, then install it:
+이 패키지는 GitHub Packages에 게시됩니다. 패키지 읽기 권한이 있는 GitHub 토큰으로
+인증한 다음 설치하세요.
 
 ```bash
 npm install @jaimejang0122/awesome-calculator
 ```
 
-The repository `.npmrc` maps the `@jaimejang0122` scope to GitHub Packages.
+저장소의 `.npmrc`는 `@jaimejang0122` 범위를 GitHub Packages에 연결합니다.
 
-## Use the calculator
+## 계산기 사용
 
 ```js
 const Calculator = require('@jaimejang0122/awesome-calculator');
@@ -23,32 +23,33 @@ console.log(calculator.add(2, 3)); // 5
 console.log(calculator.divide(10, 2)); // 5
 ```
 
-The calculator supports `add`, `subtract`, `multiply`, and `divide`. Division by
-zero throws an error.
+계산기는 `add`, `subtract`, `multiply`, `divide` 연산을 지원합니다. 0으로 나누면
+오류가 발생합니다.
 
-## Run the HTTP service
+## HTTP 서비스 실행
 
 ```bash
 node server.js
 ```
 
-The service listens on port 3000 by default. Set `PORT` to use another port.
+서비스는 기본적으로 3000번 포트에서 수신합니다. 다른 포트를 사용하려면 `PORT`를
+설정하세요.
 
-- `GET /health` returns `{"status":"ok"}`.
-- `GET /calc?op=add&a=2&b=3` returns `{"result":5}`. Supported operations are
-  `add`, `subtract`, `multiply`, and `divide`.
+- `GET /health`는 `{"status":"ok"}`를 반환합니다.
+- `GET /calc?op=add&a=2&b=3`은 `{"result":5}`를 반환합니다. 지원 연산은
+  `add`, `subtract`, `multiply`, `divide`입니다.
 
-Run it in Docker:
+Docker에서 실행하려면 다음 명령을 사용하세요.
 
 ```bash
 docker build -t awesome-calculator .
 docker run --rm -p 3000:3000 awesome-calculator
 ```
 
-The image is published to
-`ghcr.io/jaimejang0122/awesome-calculator` on pushes to `main` and version tags.
+이미지는 `main` 브랜치에 push하거나 버전 태그를 push할 때
+`ghcr.io/jaimejang0122/awesome-calculator`에 게시됩니다.
 
-## Development
+## 개발
 
 ```bash
 npm ci
@@ -56,10 +57,10 @@ npm test
 npm run lint
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and
-[docs/dependency-management-report.md](docs/dependency-management-report.md) for
-the package, container, Dependabot, and security automation details.
+기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)를, 패키지·컨테이너·Dependabot·보안
+자동화의 자세한 내용은 [docs/dependency-management-report.md](docs/dependency-management-report.md)를
+참고하세요.
 
-## License
+## 라이선스
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+이 프로젝트는 MIT 라이선스를 따릅니다. 자세한 내용은 [LICENSE](LICENSE)를 확인하세요.

@@ -14,9 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build image
+      - name: 이미지 빌드
         run: docker build --tag awesome-calculator:test .
-      - name: Verify container health
+      - name: 컨테이너 상태 확인
         run: |
           docker run --detach --rm --name awesome-calculator-test -p 127.0.0.1:3000:3000 awesome-calculator:test
           trap 'docker stop awesome-calculator-test >/dev/null 2>&1 || true' EXIT
@@ -26,13 +26,13 @@ jobs:
             fi
             sleep 1
           done
-          echo "Container health check failed" >&2
+          echo "컨테이너 상태 확인에 실패했습니다" >&2
           exit 1
-      - name: Log in to GitHub Container Registry
+      - name: GitHub Container Registry 로그인
         run: echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Tag and push image
+      - name: 이미지 태그 지정 및 push
         env:
           IMAGE: ghcr.io/${{ github.repository }}
           REF_TYPE: ${{ github.ref_type }}

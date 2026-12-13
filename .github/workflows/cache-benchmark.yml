@@ -21,7 +21,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Node project
+      - name: Node.js 프로젝트 설정
         uses: ./.github/actions/setup
         with:
           node-version: '20'

@@ -20,26 +20,26 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - name: Generate npm audit report
+      - name: npm audit 보고서 생성
         id: audit
         run: node scripts/audit-report.js | tee audit-report.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Create or update security report issue
+      - name: 보안 보고서 이슈 생성 또는 갱신
         if: >-
           steps.audit.outputs.vulnerabilities != '0' &&
           github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          title="Automated npm security audit findings"
-          gh label create security-report --force --description "Automated dependency vulnerability report"
+          title="자동화된 npm 보안 감사 결과"
+          gh label create security-report --force --description "자동화된 의존성 취약점 보고서"
           issue_number=$(gh issue list --state open --label security-report --search "in:title $title" --json number --jq '.[0].number // empty')
           if [ -n "$issue_number" ]; then
             gh issue edit "$issue_number" --title "$title" --body-file audit-report.md
-            echo "Updated security issue #$issue_number"
+            echo "보안 이슈 #$issue_number 을 갱신했습니다"
           else
             gh issue create --title "$title" --label security-report --body-file audit-report.md
           fi
-      - name: Check for Snyk token
+      - name: Snyk 토큰 확인
         id: snyk-token
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -47,7 +47,7 @@ jobs:
           if [ -n "$SNYK_TOKEN" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Run Snyk
+      - name: Snyk 검사 실행
         if: >-
           steps.snyk-token.outputs.available == 'true' &&
           github.event_name != 'pull_request'

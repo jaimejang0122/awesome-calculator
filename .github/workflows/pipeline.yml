@@ -49,8 +49,8 @@ jobs:
           name: dist
           path: dist/
       - run: ls dist
-      - name: Use secret
+      - name: 비밀 값 사용
         run: |
-          if [ -z "$API_KEY" ]; then echo "API_KEY missing"; exit 1; fi
-          echo "API Key: $API_KEY"
-          echo "Deploying dist/ (simulated)"
+          if [ -z "$API_KEY" ]; then echo "API_KEY가 없습니다"; exit 1; fi
+          echo "API 키: $API_KEY"
+          echo "dist/를 배포합니다 (시뮬레이션)"

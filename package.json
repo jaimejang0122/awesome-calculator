@@ -1,6 +1,7 @@
 {
   "name": "@jaimejang0122/awesome-calculator",
   "version": "1.0.1",
+  "description": "기본 산술 연산을 제공하는 JavaScript 계산기 라이브러리 및 경량 HTTP 서비스",
   "main": "index.js",
   "repository": {
     "type": "git",

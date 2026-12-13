@@ -15,12 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch Dependabot metadata
+      - name: Dependabot 메타데이터 가져오기
         id: metadata
         uses: dependabot/fetch-metadata@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Enable auto-merge for patch and development minor updates
+      - name: patch 및 개발 의존성 minor 업데이트 auto-merge 설정
         if: >-
           steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
           (steps.metadata.outputs.update-type == 'version-update:semver-minor' &&
@@ -29,11 +29,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr merge --auto --squash "$PR_URL"
-      - name: Label major updates for review
+      - name: 검토를 위해 major 업데이트에 라벨 추가
         if: steps.metadata.outputs.update-type == 'version-update:semver-major'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          gh label create needs-review --force --description "Major dependency update requires review"
+          gh label create needs-review --force --description "major 의존성 업데이트는 검토가 필요합니다"
           gh pr edit "$PR_URL" --add-label needs-review

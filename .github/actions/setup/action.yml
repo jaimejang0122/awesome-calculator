@@ -1,4 +1,4 @@
-name: Setup Node project
+name: Node.js 프로젝트 설정
 description: Set up Node.js and install dependencies with an exact-match cache
 inputs:
   node-version:
