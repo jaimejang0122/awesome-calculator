@@ -46,7 +46,7 @@ async function runUsabilitySessions() {
       page.on('pageerror', (error) => pageErrors.push(error.message));
       const apiResponses = [];
       page.on('response', (response) => {
-        if (response.url().includes('awesome-calculator-rub6.onrender.com')) {
+        if (new URL(response.url()).hostname === 'awesome-calculator-rub6.onrender.com') {
           apiResponses.push({ status: response.status(), url: response.url() });
         }
       });
