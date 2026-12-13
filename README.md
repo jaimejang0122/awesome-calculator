@@ -25,12 +25,14 @@
 | TDD 기록 | [사이클별 RED/GREEN/REFACTOR 및 CI 기록](./docs/tdd-log.md), [PR #22](https://github.com/jaimejang0122/awesome-calculator/pull/22) |
 | E2E 실행 | [워크플로우](./.github/workflows/e2e.yml), [정상 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49108692724), [의도된 실패와 스크린샷·추적 자료 아티팩트](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49108693898) |
 | 레거시 라우팅 리팩터링 | [특성화 테스트와 커버리지 전후](./docs/legacy-refactoring.md) |
-| Lean Startup 실험 | [페르소나](./experiments/lean/personas.json), [LLM 합성 피드백](./experiments/lean/usability/feedback.md), [사용성 요약](./experiments/lean/usability/summary.md), [Playwright 화면 캡처](./experiments/lean/usability/screenshots/), [A/B 계획](./experiments/lean/ab-test/plan.md), [14일 시뮬레이션 자료](./experiments/lean/ab-test/simulated-14d/), [시뮬레이션 보고서](./experiments/lean/ab-test/report.md), [실측 API 자료](./experiments/lean/ab-test/daily/), [실측 API 보고서](./experiments/lean/ab-test/report-live.md), [일일 수집 워크플로우](./.github/workflows/lean-daily-metrics.yml), [7일 분석·리포트 워크플로우](./.github/workflows/lean-weekly-report.yml), [의사결정](./experiments/lean/decision.md) |
-| Lean 실험 이슈·Projects | [사용성 가설 #24](https://github.com/jaimejang0122/awesome-calculator/issues/24), [A/B 실험 #27](https://github.com/jaimejang0122/awesome-calculator/issues/27), [접근성 후속 후보 #26](https://github.com/jaimejang0122/awesome-calculator/issues/26), [계산 기록 후속 후보 #25](https://github.com/jaimejang0122/awesome-calculator/issues/25), [Lean 실험 보드](https://github.com/users/jaimejang0122/projects/4) |
+| Lean Startup 실험 | [페르소나](./experiments/lean/personas.json), [LLM 합성 피드백](./experiments/lean/usability/feedback.md), [사용성 요약](./experiments/lean/usability/summary.md), [Playwright 화면 캡처](./experiments/lean/usability/screenshots/), [A/B 계획](./experiments/lean/ab-test/plan.md), [14일 시뮬레이션 자료](./experiments/lean/ab-test/simulated-14d/), [시뮬레이션 보고서](./experiments/lean/ab-test/report.md), [실측 API 자료](./experiments/lean/ab-test/daily/), [실측 API 보고서](./experiments/lean/ab-test/report-live.md), [일일 수집 워크플로우](./.github/workflows/lean-daily-metrics.yml), [일일 실측 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49111620412), [7일 분석·리포트 워크플로우](./.github/workflows/lean-weekly-report.yml), [첫 리포트 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49112107408), [의사결정](./experiments/lean/decision.md) |
+| Lean 실험 이슈·Projects | [사용성 가설 #24](https://github.com/jaimejang0122/awesome-calculator/issues/24), [A/B 실험 #27](https://github.com/jaimejang0122/awesome-calculator/issues/27), [접근성 후속 후보 #26](https://github.com/jaimejang0122/awesome-calculator/issues/26), [계산 기록 후속 후보 #25](https://github.com/jaimejang0122/awesome-calculator/issues/25), [실험 리포트 #29](https://github.com/jaimejang0122/awesome-calculator/issues/29), [Lean 실험 보드](https://github.com/users/jaimejang0122/projects/4) |
 
 Render 무료 플랜이라 첫 접속 시 30~60초 걸릴 수 있습니다.
 
 제출일(2026-12-13) 기준: 2주 A/B 결과는 동일 페르소나·동일 플래그 코드로 생성한 14일 시뮬레이션이며, 실제 운영 수집은 2026-12-13부터 lean-daily-metrics 워크플로우로 진행 중
+
+일일 자료는 실제 Render API 응답이지만 자동화된 합성 페르소나가 만든 요청이므로 실제 사용자 행동 지표가 아닙니다.
 
 기본 산술 연산을 제공하는 JavaScript 계산기 라이브러리이자 가벼운 HTTP 서비스입니다.
 
