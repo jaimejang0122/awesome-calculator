@@ -48,7 +48,10 @@ jobs:
 
   deploy-preview:
     needs: [changes, test]
-    if: github.event_name == 'pull_request' && needs.changes.outputs.app == 'true'
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.actor != 'dependabot[bot]' &&
+      needs.changes.outputs.app == 'true'
     uses: ./.github/workflows/deploy.yml
     with:
       environment: preview-pr-${{ github.event.pull_request.number }}
