@@ -10,6 +10,10 @@
 - 계산기 화면: [https://jaimejang0122.github.io/awesome-calculator/](https://jaimejang0122.github.io/awesome-calculator/)
 - API 주소: 저장소 변수 `API_BASE_URL`에 설정된 Render 서비스 주소
 
+API 연결과 Render 자동 배포를 사용하려면 저장소 Actions 변수 `API_BASE_URL`, `RENDER_URL`에
+Render 서비스의 기본 주소를 각각 등록하고, 비밀 값 `RENDER_DEPLOY_HOOK`에 Render 배포
+훅 주소를 등록하세요. 배포 훅 주소는 코드나 보고서에 공개하지 마세요.
+
 ## npm 패키지 설치
 
 이 패키지는 GitHub Packages에 게시됩니다. 패키지 읽기 권한이 있는 GitHub 토큰으로
