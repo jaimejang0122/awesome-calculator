@@ -2,6 +2,14 @@
 
 기본 산술 연산을 제공하는 JavaScript 계산기 라이브러리이자 가벼운 HTTP 서비스입니다.
 
+[![Pages 배포](https://github.com/jaimejang0122/awesome-calculator/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/jaimejang0122/awesome-calculator/actions/workflows/deploy-pages.yml)
+[![Render 배포](https://github.com/jaimejang0122/awesome-calculator/actions/workflows/deploy-render.yml/badge.svg)](https://github.com/jaimejang0122/awesome-calculator/actions/workflows/deploy-render.yml)
+
+## 라이브 서비스
+
+- 계산기 화면: [https://jaimejang0122.github.io/awesome-calculator/](https://jaimejang0122.github.io/awesome-calculator/)
+- API 주소: 저장소 변수 `API_BASE_URL`에 설정된 Render 서비스 주소
+
 ## npm 패키지 설치
 
 이 패키지는 GitHub Packages에 게시됩니다. 패키지 읽기 권한이 있는 GitHub 토큰으로
@@ -35,9 +43,10 @@ node server.js
 서비스는 기본적으로 3000번 포트에서 수신합니다. 다른 포트를 사용하려면 `PORT`를
 설정하세요.
 
-- `GET /health`는 `{"status":"ok"}`를 반환합니다.
+- `GET /health`는 상태, 버전, 커밋 정보를 JSON으로 반환합니다.
 - `GET /calc?op=add&a=2&b=3`은 `{"result":5}`를 반환합니다. 지원 연산은
   `add`, `subtract`, `multiply`, `divide`입니다.
+- 브라우저 요청을 위해 CORS를 허용하며, 사전 요청 `OPTIONS`에 응답합니다.
 
 Docker에서 실행하려면 다음 명령을 사용하세요.
 
@@ -59,7 +68,9 @@ npm run lint
 
 기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)를, 패키지·컨테이너·Dependabot·보안
 자동화의 자세한 내용은 [docs/dependency-management-report.md](docs/dependency-management-report.md)를
-참고하세요.
+참고하세요. 컨테이너 배포 설계와 구현 결과는
+[docs/deployment-strategy.md](docs/deployment-strategy.md) 및
+[docs/deployment-report.md](docs/deployment-report.md)에서 확인할 수 있습니다.
 
 ## 라이선스
 
