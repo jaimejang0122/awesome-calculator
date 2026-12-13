@@ -8,11 +8,18 @@
 | 라이브 API 헬스체크 | [Render API 상태](https://awesome-calculator-rub6.onrender.com/health) |
 | PR 프리뷰 예시 | [PR #21](https://github.com/jaimejang0122/awesome-calculator/pull/21) |
 | 배포 워크플로우 | [Pages](./.github/workflows/deploy-pages.yml), [Render](./.github/workflows/deploy-render.yml), [Uptime Monitor](./.github/workflows/uptime-monitor.yml) |
-| 최근 Pages 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49104142700) |
-| 최근 Render 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49104192993) |
+| 최근 Pages 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105537823) |
+| 최근 Render 배포 | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105586191) |
 | 롤백 테스트 | [실행 결과](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49103209423) — 의도된 실패로 종료되며 롤백 성공 |
-| 최근 Uptime Monitor | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49103750183) |
+| 최근 Uptime Monitor | [성공 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105867484) |
 | 배포 문서 | [전략 설계](./docs/deployment-strategy.md), [구현 보고서](./docs/deployment-report.md) |
+| Feature Flag 코드 | [플래그 평가 모듈](./flags/), [플래그 정의](./config/flags.json) |
+| 실험 로그·분석 | [이벤트 로그](./experiments/ab-test/events.jsonl), [분석 보고서](./experiments/ab-test/report.md) |
+| 라이브 실험 집계 | [Render 이벤트 요약](https://awesome-calculator-rub6.onrender.com/events/summary) |
+| Canary 설정 | [롤아웃 설정](./config/rollout.json), [Canary 워크플로우](./.github/workflows/canary-rollout.yml) |
+| Canary 로그 | [정상 로그](./experiments/canary/2026-12-13-success.log), [자동 롤백 로그](./experiments/canary/2026-12-13-rollback.log) |
+| Canary 실행 | [정상 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105675573), [오류 주입·롤백 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105740078) |
+| Feature Flag 문서 | [운영 안내와 결과 링크](./docs/feature-flags.md) |
 
 Render 무료 플랜이라 첫 접속 시 30~60초 걸릴 수 있습니다.
 
@@ -65,7 +72,11 @@ node server.js
 
 - `GET /health`는 상태, 버전, 커밋 정보를 JSON으로 반환합니다.
 - `GET /calc?op=add&a=2&b=3`은 `{"result":5}`를 반환합니다. 지원 연산은
-  `add`, `subtract`, `multiply`, `divide`입니다.
+  `add`, `subtract`, `multiply`, `divide`이며 `power`는 베타 등급 또는 허용 사용자에게
+  제공됩니다.
+- `GET /flags?userId=...&tier=...`는 사용자의 플래그와 실험 variant를 반환합니다.
+- `POST /events`는 실험 노출·전환 이벤트를 기록하고, `GET /events/summary`는
+  메모리에 기록된 variant별 집계를 반환합니다.
 - 브라우저 요청을 위해 CORS를 허용하며, 사전 요청 `OPTIONS`에 응답합니다.
 
 Docker에서 실행하려면 다음 명령을 사용하세요.
@@ -90,7 +101,8 @@ npm run lint
 자동화의 자세한 내용은 [docs/dependency-management-report.md](docs/dependency-management-report.md)를
 참고하세요. 컨테이너 배포 설계와 구현 결과는
 [docs/deployment-strategy.md](docs/deployment-strategy.md) 및
-[docs/deployment-report.md](docs/deployment-report.md)에서 확인할 수 있습니다.
+[docs/deployment-report.md](docs/deployment-report.md)에서, 플래그 평가·A/B 실험·Canary
+운영 방법은 [docs/feature-flags.md](docs/feature-flags.md)에서 확인할 수 있습니다.
 
 ## 라이선스
 
