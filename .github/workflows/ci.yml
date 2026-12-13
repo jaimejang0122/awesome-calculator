@@ -24,3 +24,27 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm test
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: 커버리지 기준 검사
+        run: npm run test:coverage
+      - name: 커버리지 표를 작업 요약에 추가
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e 'const fs = require("node:fs"); const { writeCoverageSummary } = require("./scripts/coverage-summary"); process.stdout.write(writeCoverageSummary(JSON.parse(fs.readFileSync("coverage/coverage-summary.json", "utf8")), process.env.GITHUB_STEP_SUMMARY));'
+          else
+            echo "커버리지 결과 파일을 찾을 수 없습니다." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: 커버리지 결과 업로드
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: warn
