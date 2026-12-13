@@ -22,4 +22,18 @@ describe('Todo 메모리 저장소', () => {
       expect(() => todoStore.addTodo('   ')).toThrow('제목은 비어 있을 수 없습니다.');
     });
   });
+
+  describe('할 일 목록 조회', () => {
+    test('완료 여부에 따라 목록을 필터링한다', () => {
+      todoStore.addTodo('첫 번째 할 일');
+      todoStore.addTodo('두 번째 할 일');
+
+      expect(todoStore.listTodos()).toHaveLength(2);
+      expect(todoStore.listTodos(false).map((todo) => todo.title)).toEqual([
+        '첫 번째 할 일',
+        '두 번째 할 일',
+      ]);
+      expect(todoStore.listTodos(true)).toEqual([]);
+    });
+  });
 });
