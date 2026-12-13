@@ -1,5 +1,9 @@
 const { randomUUID } = require('node:crypto');
 
+function copyTodo(todo) {
+  return { ...todo };
+}
+
 function createTodoStore() {
   const todos = [];
 
@@ -16,12 +20,12 @@ function createTodoStore() {
         completed: false,
       };
       todos.push(todo);
-      return { ...todo };
+      return copyTodo(todo);
     },
     listTodos(completed) {
       return todos
         .filter((todo) => completed === undefined || todo.completed === completed)
-        .map((todo) => ({ ...todo }));
+        .map(copyTodo);
     },
   };
 }
