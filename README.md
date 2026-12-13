@@ -20,6 +20,11 @@
 | Canary 로그 | [정상 로그](./experiments/canary/2026-12-13-success.log), [자동 롤백 로그](./experiments/canary/2026-12-13-rollback.log) |
 | Canary 실행 | [정상 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105675573), [오류 주입·롤백 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49105740078) |
 | Feature Flag 문서 | [운영 안내와 결과 링크](./docs/feature-flags.md) |
+| 테스트 코드 | [단위 테스트](./test/), [Playwright E2E](./e2e/) |
+| 커버리지 결과 | [최근 성공 CI 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49108692658) — 문장 95.35%, 분기 88.69%, 함수 98.57%, 줄 95.30% |
+| TDD 기록 | [사이클별 RED/GREEN/REFACTOR 및 CI 기록](./docs/tdd-log.md), [PR #22](https://github.com/jaimejang0122/awesome-calculator/pull/22) |
+| E2E 실행 | [워크플로우](./.github/workflows/e2e.yml), [정상 실행](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49108692724), [의도된 실패와 스크린샷·추적 자료 아티팩트](https://github.com/jaimejang0122/awesome-calculator/actions/runs/49108693898) |
+| 레거시 라우팅 리팩터링 | [특성화 테스트와 커버리지 전후](./docs/legacy-refactoring.md) |
 
 Render 무료 플랜이라 첫 접속 시 30~60초 걸릴 수 있습니다.
 
@@ -77,6 +82,8 @@ node server.js
 - `GET /flags?userId=...&tier=...`는 사용자의 플래그와 실험 variant를 반환합니다.
 - `POST /events`는 실험 노출·전환 이벤트를 기록하고, `GET /events/summary`는
   메모리에 기록된 variant별 집계를 반환합니다.
+- `GET /todos`, `POST /todos`, `GET|PATCH|DELETE /todos/:id`,
+  `POST /todos/:id/toggle`은 메모리 기반 할 일 목록을 관리합니다.
 - 브라우저 요청을 위해 CORS를 허용하며, 사전 요청 `OPTIONS`에 응답합니다.
 
 Docker에서 실행하려면 다음 명령을 사용하세요.
@@ -94,8 +101,13 @@ docker run --rm -p 3000:3000 awesome-calculator
 ```bash
 npm ci
 npm test
+npm run test:coverage
+npx playwright test
 npm run lint
 ```
+
+Jest 커버리지에는 서버 측 코드만 포함하며 브라우저 전용 `web/`은 Playwright E2E로
+검증합니다. 전체 문장·분기·함수·줄 커버리지 최소 기준은 각각 80%입니다.
 
 기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)를, 패키지·컨테이너·Dependabot·보안
 자동화의 자세한 내용은 [docs/dependency-management-report.md](docs/dependency-management-report.md)를

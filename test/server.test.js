@@ -2,7 +2,7 @@ const http = require('node:http');
 const createServer = require('../server');
 const { getVariant } = require('../flags');
 
-describe('Calculator HTTP server', () => {
+describe('계산기 HTTP 서버', () => {
   let server;
   let baseUrl;
   const originalCommit = process.env.APP_COMMIT;
@@ -72,7 +72,7 @@ describe('Calculator HTTP server', () => {
     });
   }
 
-  test('returns a healthy status', async () => {
+  test('정상 상태와 버전 및 커밋을 반환한다', async () => {
     await expect(request('/health')).resolves.toMatchObject({
       status: 200,
       body: {
@@ -84,7 +84,7 @@ describe('Calculator HTTP server', () => {
     });
   });
 
-  test('uses the local commit label when APP_COMMIT is missing', async () => {
+  test('APP_COMMIT이 없으면 local을 반환한다', async () => {
     delete process.env.APP_COMMIT;
     await expect(request('/health')).resolves.toMatchObject({
       body: { commit: 'local' },
@@ -92,7 +92,7 @@ describe('Calculator HTTP server', () => {
     process.env.APP_COMMIT = 'test-commit';
   });
 
-  test('calculates the requested operation', async () => {
+  test('요청한 연산을 계산한다', async () => {
     await expect(request('/calc?op=add&a=2&b=3')).resolves.toMatchObject({
       status: 200,
       body: { result: 5 },
@@ -100,23 +100,95 @@ describe('Calculator HTTP server', () => {
     });
   });
 
-  test('rejects invalid calculation parameters', async () => {
+  test('잘못된 계산 매개변수를 거부한다', async () => {
     await expect(request('/calc?op=add&a=nope&b=3')).resolves.toMatchObject({
+      status: 400,
+    });
+    await expect(request('/calc?op=unknown&a=1&b=3')).resolves.toMatchObject({
+      status: 400,
+    });
+    await expect(request('/calc?op=divide&a=1&b=0')).resolves.toMatchObject({
       status: 400,
     });
   });
 
-  test('answers CORS preflight requests', async () => {
+  test('CORS 사전 요청에 응답한다', async () => {
     await expect(request('/calc', 'OPTIONS')).resolves.toMatchObject({
       status: 204,
       headers: {
         'access-control-allow-origin': '*',
-        'access-control-allow-methods': 'GET, POST, OPTIONS',
+        'access-control-allow-methods': 'GET, POST, PATCH, DELETE, OPTIONS',
       },
     });
   });
 
-  test('returns flags and a stable experiment variant for the requested user', async () => {
+  test('빈 이벤트 요약과 지원하지 않는 경로 및 메서드 응답을 반환한다', async () => {
+    await expect(request('/events/summary')).resolves.toMatchObject({
+      status: 200,
+      body: {
+        variants: {
+          control: { exposures: 0, conversions: 0, conversionRate: 0 },
+          treatment: { exposures: 0, conversions: 0, conversionRate: 0 },
+        },
+      },
+    });
+    await expect(request('/missing')).resolves.toMatchObject({ status: 404 });
+    await expect(request('/health', 'DELETE')).resolves.toMatchObject({
+      status: 405,
+      headers: { allow: 'GET, POST, PATCH, DELETE, OPTIONS' },
+    });
+  });
+
+  test('기능 플래그 환경 변수 값이 잘못되면 오류를 반환한다', async () => {
+    const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      process.env.FEATURE_CALC_HISTORY = 'invalid';
+      await expect(request('/flags')).resolves.toMatchObject({
+        status: 500,
+        body: { error: '기능 플래그를 평가하지 못했습니다.' },
+      });
+      delete process.env.FEATURE_CALC_HISTORY;
+
+      process.env.FEATURE_POWER_OPERATION = 'invalid';
+      await expect(request('/calc?op=power&a=2&b=3&tier=beta')).resolves.toMatchObject({
+        status: 500,
+        body: { error: '거듭제곱 플래그를 평가하지 못했습니다.' },
+      });
+      delete process.env.FEATURE_POWER_OPERATION;
+    } finally {
+      delete process.env.FEATURE_CALC_HISTORY;
+      delete process.env.FEATURE_POWER_OPERATION;
+      errorLog.mockRestore();
+    }
+  });
+
+  test('잘못되었거나 할당과 일치하지 않는 이벤트를 거부한다', async () => {
+    const userId = 'invalid-event-user';
+    const variant = getVariant('resultStyleExperiment', { userId, tier: 'general' });
+    const otherVariant = variant === 'control' ? 'treatment' : 'control';
+    const event = {
+      type: 'exposure',
+      experimentName: 'resultStyleExperiment',
+      userId,
+      tier: 'general',
+      variant,
+    };
+
+    await expect(request('/events', 'POST', { ...event, type: 'invalid' })).resolves.toMatchObject({
+      status: 400,
+    });
+    await expect(request('/events', 'POST', { ...event, variant: 'invalid' })).resolves.toMatchObject({
+      status: 400,
+    });
+    await expect(request('/events', 'POST', { ...event, variant: otherVariant })).resolves.toMatchObject({
+      status: 400,
+    });
+    await expect(request('/events', 'POST', { ...event, type: 'conversion' })).resolves.toMatchObject({
+      status: 400,
+    });
+  });
+
+  test('요청 사용자에게 플래그와 일관된 실험 variant를 반환한다', async () => {
     const first = await request('/flags?userId=beta-user&tier=beta');
     const second = await request('/flags?userId=beta-user&tier=beta');
 
@@ -135,7 +207,7 @@ describe('Calculator HTTP server', () => {
     expect(first.body.variants.resultStyleExperiment).toBe(second.body.variants.resultStyleExperiment);
   });
 
-  test('gates power calculation by the permission flag', async () => {
+  test('권한 플래그로 거듭제곱 계산을 제한한다', async () => {
     await expect(request('/calc?op=power&a=2&b=3')).resolves.toMatchObject({
       status: 403,
     });
@@ -145,7 +217,14 @@ describe('Calculator HTTP server', () => {
     });
   });
 
-  test('records exposure and conversion events once and summarizes them', async () => {
+  test('거듭제곱 권한은 허용 사용자 목록으로도 부여한다', async () => {
+    await expect(request('/calc?op=power&a=2&b=4&userId=power-tester')).resolves.toMatchObject({
+      status: 200,
+      body: { result: 16 },
+    });
+  });
+
+  test('노출과 전환 이벤트를 한 번 기록하고 요약한다', async () => {
     const userId = 'event-user';
     const variant = getVariant('resultStyleExperiment', { userId, tier: 'general' });
     const exposure = {

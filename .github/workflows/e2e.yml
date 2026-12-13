@@ -1,0 +1,35 @@
+name: E2E
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      force_failure:
+        description: 의도된 실패를 재현해 실패 자료 업로드를 확인합니다.
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  browser-tests:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Playwright 브라우저 설치
+        run: npx playwright install --with-deps chromium
+      - name: 브라우저 시나리오 실행
+        env:
+          FORCE_FAILURE: ${{ github.event_name == 'workflow_dispatch' && inputs.force_failure || false }}
+        run: npx playwright test
+      - name: 실패 자료 업로드
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-results
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
