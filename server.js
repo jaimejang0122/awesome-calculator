@@ -351,7 +351,7 @@ function createServer() {
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
   createServer().listen(port, '0.0.0.0', () => {
-    console.log(`Calculator server listening on port ${port}`);
+    console.log(`계산기 서버가 ${port}번 포트에서 수신 중입니다.`);
   });
 }
 
