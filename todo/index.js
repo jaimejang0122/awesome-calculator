@@ -12,19 +12,22 @@ function requireTodo(todos, id) {
   return todo;
 }
 
+function normalizeTitle(title) {
+  const normalizedTitle = typeof title === 'string' ? title.trim() : '';
+  if (normalizedTitle === '') {
+    throw new TypeError('제목은 비어 있을 수 없습니다.');
+  }
+  return normalizedTitle;
+}
+
 function createTodoStore() {
   const todos = [];
 
   return {
     addTodo(title) {
-      const normalizedTitle = typeof title === 'string' ? title.trim() : '';
-      if (normalizedTitle === '') {
-        throw new TypeError('제목은 비어 있을 수 없습니다.');
-      }
-
       const todo = {
         id: randomUUID(),
-        title: normalizedTitle,
+        title: normalizeTitle(title),
         completed: false,
       };
       todos.push(todo);
@@ -40,12 +43,7 @@ function createTodoStore() {
     },
     updateTodo(id, title) {
       const todo = requireTodo(todos, id);
-      const normalizedTitle = typeof title === 'string' ? title.trim() : '';
-      if (normalizedTitle === '') {
-        throw new TypeError('제목은 비어 있을 수 없습니다.');
-      }
-
-      todo.title = normalizedTitle;
+      todo.title = normalizeTitle(title);
       return copyTodo(todo);
     },
   };
