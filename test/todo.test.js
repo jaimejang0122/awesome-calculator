@@ -57,4 +57,16 @@ describe('Todo 메모리 저장소', () => {
       expect(todoStore.getTodo(todo.id).title).toBe('수정 후 제목');
     });
   });
+
+  describe('할 일 완료 상태 전환', () => {
+    test('완료와 미완료 상태를 번갈아 바꾸고 목록 필터에 반영한다', () => {
+      const todo = todoStore.addTodo('완료 상태를 바꿀 할 일');
+
+      expect(todoStore.toggleTodo(todo.id).completed).toBe(true);
+      expect(todoStore.listTodos(true)).toHaveLength(1);
+      expect(todoStore.listTodos(false)).toHaveLength(0);
+      expect(todoStore.toggleTodo(todo.id).completed).toBe(false);
+      expect(todoStore.listTodos(false)).toHaveLength(1);
+    });
+  });
 });
