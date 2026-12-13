@@ -1,7 +1,7 @@
 const http = require('node:http');
 const createServer = require('../server');
 
-describe('Todo REST API', () => {
+describe('할 일 API', () => {
   let server;
   let baseUrl;
 
@@ -38,7 +38,7 @@ describe('Todo REST API', () => {
       });
       request.on('error', reject);
       if (payload) {
-        request.write(JSON.stringify(payload));
+        request.write(typeof payload === 'string' ? payload : JSON.stringify(payload));
       }
       request.end();
     });
@@ -65,14 +65,33 @@ describe('Todo REST API', () => {
     ]);
   });
 
+  test('완료 필터에 잘못된 값을 거부한다', async () => {
+    expect(await request('/todos?completed=yes')).toMatchObject({
+      status: 400,
+      body: { error: 'completed 값은 true 또는 false여야 합니다.' },
+    });
+  });
+
   test('빈 제목을 거부하고 존재하지 않는 Todo는 404를 반환한다', async () => {
     expect(await addTodo('   ')).toMatchObject({
       status: 400,
       body: { error: '제목은 비어 있을 수 없습니다.' },
     });
+    expect(await addTodo(null)).toMatchObject({ status: 400 });
     expect(await request('/todos/없는-식별자')).toMatchObject({
       status: 404,
       body: { error: '할 일을 찾을 수 없습니다.' },
+    });
+  });
+
+  test('잘못된 JSON과 크기가 큰 요청 본문을 거부한다', async () => {
+    expect(await request('/todos', 'POST', '{')).toMatchObject({
+      status: 400,
+      body: { error: '올바른 JSON 요청 본문이 필요합니다.' },
+    });
+    expect(await request('/todos', 'POST', 'x'.repeat(16_385))).toMatchObject({
+      status: 413,
+      body: { error: '요청 본문이 너무 큽니다.' },
     });
   });
 
