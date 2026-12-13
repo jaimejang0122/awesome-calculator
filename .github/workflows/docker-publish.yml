@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 이미지 빌드
-        run: docker build --tag awesome-calculator:test .
+        run: docker build --build-arg APP_COMMIT="$GITHUB_SHA" --tag awesome-calculator:test .
       - name: 컨테이너 상태 확인
         run: |
           docker run --detach --rm --name awesome-calculator-test -p 127.0.0.1:3000:3000 awesome-calculator:test
@@ -39,7 +39,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
         run: |
-          tags=("latest" "sha-${SHA::7}")
+          tags=("latest" "sha-${SHA}" "sha-${SHA::7}")
           if [ "$REF_TYPE" = "tag" ]; then
             tags+=("$REF_NAME")
           fi

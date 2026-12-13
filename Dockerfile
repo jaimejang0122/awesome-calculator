@@ -1,5 +1,8 @@
 FROM node:20-alpine
 
+ARG APP_COMMIT=local
+ENV APP_COMMIT=${APP_COMMIT}
+
 WORKDIR /app
 
 COPY package*.json ./

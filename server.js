@@ -1,10 +1,21 @@
 const http = require('node:http');
 const Calculator = require('./index');
+const { version } = require('./package.json');
 
 function createServer() {
   const calculator = new Calculator();
 
   return http.createServer((request, response) => {
+    response.setHeader('Access-Control-Allow-Origin', '*');
+    response.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    response.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204);
+      response.end();
+      return;
+    }
+
     const url = new URL(request.url, 'http://localhost');
 
     if (request.method !== 'GET') {
@@ -15,7 +26,11 @@ function createServer() {
 
     if (url.pathname === '/health') {
       response.writeHead(200, { 'Content-Type': 'application/json' });
-      response.end(JSON.stringify({ status: 'ok' }));
+      response.end(JSON.stringify({
+        status: 'ok',
+        version,
+        commit: process.env.APP_COMMIT || 'local',
+      }));
       return;
     }
 
