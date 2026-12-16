@@ -1,0 +1,25 @@
+{
+  "dataClassification": "실제 API 집계 응답; 자동화된 합성 페르소나의 요청을 포함하며 실제 고객 전환율이 아님",
+  "assumptions": {
+    "seed": 20261213,
+    "behavior": "첫 시나리오는 항상 실행하며, 두 번째 시나리오는 페르소나의 재계산 확률에 따라 실행합니다.",
+    "treatmentCopy": "treatment의 결과 복사 행동은 페르소나의 복사 사용 확률에 따라 전환으로 기록합니다."
+  },
+  "apiBaseUrl": "https://awesome-calculator-rub6.onrender.com",
+  "capturedAt": "2026-12-16T10:23:26.008Z",
+  "response": {
+    "experimentName": "resultStyleExperiment",
+    "variants": {
+      "control": {
+        "exposures": 3,
+        "conversions": 1,
+        "conversionRate": 0.3333333333333333
+      },
+      "treatment": {
+        "exposures": 7,
+        "conversions": 5,
+        "conversionRate": 0.7142857142857143
+      }
+    }
+  }
+}
